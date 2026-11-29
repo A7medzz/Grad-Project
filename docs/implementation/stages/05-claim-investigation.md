@@ -1,78 +1,82 @@
 # Stage 05 — Claim Investigation and Human Review
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P3  
+**Status:** Planned  
+**Prerequisite:** Scoped source/claim matching and evidence retrieval from stage 04  
+**Capabilities:** F03, F05, F08  
+**Evaluation:** E3, E4, E5, E6, E10, relevant E15  
+**Decisions:** DEC-03 reviewer policy, DEC-06, DEC-07, DEC-08, DEC-15
 
-- [ ] Define assessment labels and how insufficient/conflicting evidence is represented.
-- [ ] Select generation and evidence-interpretation models with structured, cited output formats.
-- [ ] Define who can record a reviewer conclusion and how edits/history are stored.
-- [ ] Define how claim changes invalidate previous evidence searches and assessments.
+## Choose
+
+- [ ] Finalize assessment labels, conflict handling, and evidence-sufficiency examples.
+- [ ] Select generation/interpretation baselines with structured cited output.
+- [ ] Define reviewer eligibility, rationale, revisions, and superseded decisions.
+- [ ] Define claim changes that invalidate previous searches and assessments.
 
 ## Build
 
-### 1. Add summaries and editable claims
+### 1. Summaries and claims
 
-- [ ] Generate summaries grounded in selected passages, with source references.
-- [ ] Propose factual claims linked to original passages; distinguish opinions and unverifiable wording.
-- [ ] Let users create a direct claim, select extracted claims, and edit their wording.
-- [ ] Preserve claim revisions and distinguish the submitted text from the current investigation target.
-- [ ] Mark previous analysis stale when a material claim edit changes its meaning or scope.
+- [ ] Generate source-grounded summaries with references.
+- [ ] Propose factual claims tied to original spans; distinguish opinions/unverifiable wording.
+- [ ] Support direct claim entry independently of document submission.
+- [ ] Let users select/edit claims and preserve source relationship/revision history.
+- [ ] Mark incompatible analyses stale after material scope/meaning changes.
 
-### 2. Implement evidence investigation
+### 2. Evidence investigation
 
-- [ ] Retrieve prior checks without making a prior match mandatory.
-- [ ] Generate editable investigation questions when useful.
-- [ ] Search for candidate evidence through stage 04, including source-language variations.
-- [ ] Let users attach or reject evidence and inspect its full permitted context.
-- [ ] Analyse relevance and support/contradiction separately from source reliability and final assessment.
-- [ ] Detect material time/entity/quantity differences and avoid counting copied reporting as independent confirmation.
+- [ ] Search previous checks without making a match mandatory.
+- [ ] Generate editable bounded investigation questions or use the direct-claim baseline.
+- [ ] Retrieve evidence with meaning-preserving language variants.
+- [ ] Let users attach/reject evidence and inspect available full context.
+- [ ] Evaluate question answerability separately from factual proposition support/contradiction.
+- [ ] Keep source reliability/provenance distinct from article agreement.
+- [ ] Inspect time/entity/quantity differences, shared origins, and copied reporting.
 
-### 3. Implement provisional assessments
+### 3. Assessment and workflow
 
-- [ ] Apply the agreed assessment-label and evidence-sufficiency protocol.
-- [ ] Generate explanations tied to specific evidence passages and unanswered questions.
-- [ ] Check citation existence and version binding programmatically; assess semantic support through evaluation and review.
-- [ ] Handle conflicting, outdated, missing, and inadequate evidence explicitly.
-- [ ] Keep model output provisional; do not expose unsupported truth percentages.
-- [ ] Record input versions, retrieval configuration, model revision, prompt/configuration, and costs where available.
+- [ ] Save question coverage, conflicts, temporal applicability, source groups, and gaps.
+- [ ] Apply the agreed assessment protocol with explicit unresolved outcomes.
+- [ ] Check citation existence, authorization, exact version, and location programmatically.
+- [ ] Evaluate semantic support separately; bound redrafting and revise affected statements.
+- [ ] Keep execution failure distinct from insufficient evidence.
+- [ ] Record model/prompt/retrieval/configuration/input revisions and usage.
+- [ ] Checkpoint user pauses without holding a worker/GPU slot.
+- [ ] Authorize resume against the correct claim revision and checkpoint.
 
-### 4. Build reviewer persistence and UI
+### 4. Human review and UI
 
-- [ ] Provide claim editing, evidence panels, gap lists, analysis status, notes, and review controls.
-- [ ] Save AI suggestions separately from original historical verdicts and reviewer conclusions.
-- [ ] Record reviewer identity, timestamps, rationale, and superseded decisions.
-- [ ] Require user action to change conclusions; rerunning a model must not overwrite them.
-- [ ] Reopen a saved investigation with citations, notes, and review state intact.
+- [ ] Provide claim editor, previous-check panel, evidence viewer, assessment/gaps, notes, and review controls.
+- [ ] Save human conclusions separately from AI outputs and historical verdicts.
+- [ ] Record reviewer identity, rationale, input references, and superseded decisions.
+- [ ] Prevent reruns or stale concurrent jobs from overwriting human work.
+- [ ] Reopen investigations with evidence/citations and review state intact.
 
-## Research Checklist — Alongside the Working Feature
+## API and Data
 
-- [ ] Freeze the baseline workflow before adding the selected research improvement.
-- [ ] Implement the improvement behind a comparable configuration.
-- [ ] Compare on the same development cases, including hard context mismatches and insufficient evidence.
-- [ ] Preserve held-out test data for stage 10; do not claim novelty or improvement without evidence.
+- [ ] Store claim revisions, summaries, questions, evidence links, sufficiency reports, runs, and conclusions.
+- [ ] Expose summary/extraction jobs for selected document versions.
+- [ ] Implement `POST /investigations/{id}/claims` and revision-protected `PATCH /claims/{id}`.
+- [ ] Expose evidence/assessment jobs for explicit claim revisions.
+- [ ] Implement evidence selection, notes, authorized review actions, and history.
 
-## Data, API, and Screen Checklist
+## Research and Verification
 
-- [ ] Store claim revisions, investigation questions, evidence links, analysis runs, notes, and reviewer conclusions.
-- [ ] Expose summary and claim-extraction jobs for selected documents.
-- [ ] Implement direct/extracted claim creation, for example `POST /investigations/{investigation_id}/claims`.
-- [ ] Implement revision-protected claim editing, for example `PATCH /claims/{claim_id}`.
-- [ ] Expose evidence-retrieval and assessment jobs for a specified claim revision.
-- [ ] Implement evidence selection, notes, reviewer conclusions, and review-history access.
-- [ ] Connect the claim workspace, evidence viewer, assessment/gaps panel, and review history.
+- [ ] Freeze the development baseline before adding the selected improvement.
+- [ ] Compare B's direct/question and same-language/bilingual cells under controlled budgets.
+- [ ] Keep answer-bearing prior-check text out of verification benchmark inputs.
+- [ ] Preserve held-out cases for final evaluation.
+- [ ] Measure summary/claim faithfulness, evidence adequacy, per-class results, citation support/coverage, and abstention.
+- [ ] Test no-match, missing/conflicting/outdated/copied evidence, revision races, restart, and reviewer preservation.
+- [ ] Record limitations rather than claiming novelty or improvement without evidence.
 
-## Check
+## Completion Record
 
-- [ ] Direct-claim entry works without requiring an article upload.
-- [ ] Summaries and claims are faithful to cited source material.
-- [ ] Claim edits preserve history and invalidate incompatible analyses.
-- [ ] Evidence interpretation handles support, contradiction, irrelevant passages, outdated sources, and copies.
-- [ ] No existing check and insufficient evidence never automatically yield a false verdict.
-- [ ] Reviewer conclusions remain distinct and survive model reruns, restarts, and concurrent edits.
-- [ ] Record faithfulness, evidence adequacy, classification results where applicable, unsupported assessments, and unnecessary abstentions.
-- [ ] Check assessment quality on labelled cases as well as testing that the workflow saves and returns results.
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Select/edit/directly enter claim → inspect evidence/gaps → review cited provisional result → save human conclusion.
 
-- [ ] Complete the working flow: select/edit a claim → inspect evidence and gaps → read the cited provisional assessment → save a reviewer conclusion.
-
-**Next:** [Stage 06 — Coverage comparison](06-coverage-comparison.md); chatbot and reporting work can also begin against this foundation.
+**Next:** [Stage 08 — Chatbot](08-investigation-chatbot.md) and [Stage 09 — Reporting](09-reporting-and-public-experience.md) complete the core P3 flow. Comparison/reactions are independent branches.

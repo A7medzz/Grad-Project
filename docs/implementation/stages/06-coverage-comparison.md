@@ -1,64 +1,75 @@
 # Stage 06 — Same-Event Coverage Comparison
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P4  
+**Status:** Planned  
+**Prerequisite:** Shared intake/retrieval and suitable model interfaces; no completed claim assessment required  
+**Integration dependency:** Stage 08/09 interfaces for chat/report inclusion  
+**Capability:** F06  
+**Evaluation:** E7; extended E9/E15
 
-- [ ] Define article-count limits and how the user specifies the event/time period.
-- [ ] Select the same-event matching/alignment method and comparison model.
-- [ ] Define comparison categories and whether translated excerpts are displayed.
+## Choose
+
+- [ ] Define article-count limits and user-specified event/time context.
+- [ ] Select the event matching, fact extraction/alignment, and comparison approach.
+- [ ] Define output categories and translated-display policy.
 
 ## Build
 
-### 1. Select articles and check the event
+### 1. Article selection and event checks
 
-- [ ] Accept two or more selected articles and an explicit event/context.
-- [ ] Check entities, event time, and document dates before aligning coverage.
+- [ ] Accept at least two selected articles with an explicit event.
+- [ ] Check event entities, dates, publication times, and available context.
 - [ ] Distinguish different events, successive developments, and incompatible time windows.
-- [ ] Let the user review uncertain event matching rather than forcing a comparison.
-- [ ] Identify inaccessible or incomplete article text and explain its impact.
+- [ ] Let the user review uncertain event matches.
+- [ ] Flag inaccessible or incomplete article text.
 
-### 2. Align factual content
+### 2. Factual alignment
 
 - [ ] Extract comparable entities, dates, quantities, factual claims, and attributed statements.
-- [ ] Align corresponding details across languages while preserving original excerpts.
-- [ ] Distinguish agreement, apparent contradiction, and details mentioned by only some sources.
-- [ ] Inspect whether an apparent disagreement is a changed time/context rather than a genuine conflict.
-- [ ] Keep translated display text separate from original source evidence.
+- [ ] Align corresponding details across languages while retaining original excerpts.
+- [ ] Distinguish agreement, apparent contradiction, and single-source details.
+- [ ] Check whether apparent disagreement is explained by time/context changes.
+- [ ] Keep translated presentation separate from original source evidence.
 
-### 3. Generate supported comparisons
+### 3. Supported comparison
 
-- [ ] Link every observation to supporting passage IDs from the relevant article versions.
+- [ ] Bind each observation to passage IDs and exact document versions.
 - [ ] Summarize shared reporting, differing claims, emphasis, and included/omitted details.
-- [ ] Describe omission only within the selected available texts, not the publisher's entire coverage.
-- [ ] Avoid treating different emphasis as proof of bias, persuasion, or factual error.
-- [ ] State insufficient material and uncertainty explicitly.
+- [ ] Describe omission only within the selected available texts.
+- [ ] Avoid treating omission as denial or emphasis as proven bias/factual error.
+- [ ] Report insufficient material and uncertainty rather than filling gaps.
 
-### 4. Save and present results
+### 4. Persistence and inspection
 
-- [ ] Persist selected event, input versions, aligned facts, citations, model configuration, and limitations.
-- [ ] Build side-by-side article/excerpt views and comparison categories.
-- [ ] Allow notes and review without silently changing the original AI output.
-- [ ] Mark comparison outputs stale when selected article versions or event scope change.
-- [ ] Expose the saved comparison to later chat and report modules through authorized shared services.
+- [ ] Store event target/revision, selected versions, aligned facts, citations, and run configuration.
+- [ ] Build article selection, event confirmation, and side-by-side excerpt views.
+- [ ] Save notes/review separately from original generated output.
+- [ ] Mark comparisons stale when article versions or event scope change.
+- [ ] Expose authorized saved results to chat/reports when their interfaces exist.
 
-## Data, API, and Screen Checklist
+## API and Data
 
-- [ ] Store comparison runs, event targets, selected document versions, aligned details, cited observations, and review state.
-- [ ] Implement comparison submission, for example `POST /investigations/{investigation_id}/comparisons`.
-- [ ] Implement authorized result retrieval, for example `GET /comparisons/{comparison_id}`.
-- [ ] Connect the article selector, event confirmation, side-by-side excerpts, and comparison/review panel.
+- [ ] Implement `POST /investigations/{id}/comparisons`.
+- [ ] Implement authorized result retrieval, for example `GET /comparisons/{id}`.
+- [ ] Persist aligned observations, citations, limitation/review state, and input lineage.
+- [ ] Connect selection, excerpts, comparison, and review controls.
 
 ## Check
 
-- [ ] Test same-language and Arabic/English article pairs.
-- [ ] Include articles with changed numbers, different event dates, quotations, and successive updates.
-- [ ] Different events are flagged; insufficient text is not filled with invented content.
-- [ ] Every substantive observation has valid supporting excerpts and preserves attribution.
-- [ ] Absence of a detail is not incorrectly described as a denial.
-- [ ] Source restrictions and private-investigation access apply to saved comparisons and excerpts.
-- [ ] Check same-event detection and whether each generated observation is supported by the cited excerpts.
+- [ ] Test same-language and cross-language article pairs.
+- [ ] Include changed numbers, quotations, dates, and successive updates.
+- [ ] Flag different events and inadequate material.
+- [ ] Verify attribution and semantic support for observations.
+- [ ] Enforce private/source restrictions on saved excerpts.
+- [ ] Measure same-event decisions separately from any benchmark similarity correlation.
+- [ ] Record E7 and extended chat/report integration checks.
 
-- [ ] Complete the working flow: select Arabic/English articles → confirm the event → inspect cited agreements/differences → save the comparison.
+## Completion Record
 
-**Next:** [Stage 07 — Audience-reaction analysis](07-audience-reactions.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Select articles → confirm event → inspect cited similarities/differences → review/save.
+
+**Related:** [Stage 07 — Audience Reactions](07-audience-reactions.md) is another independent branch; [Stage 08](08-investigation-chatbot.md) and [Stage 09](09-reporting-and-public-experience.md) consume saved comparisons.

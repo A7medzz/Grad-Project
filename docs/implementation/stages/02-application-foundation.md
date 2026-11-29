@@ -1,68 +1,81 @@
 # Stage 02 — Application Foundation
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
+
+**Phase:** P1  
+**Status:** Planned  
+**Prerequisite:** Stage 01 first-flow contracts and environment decisions  
+**Capability:** F08 foundation  
+**Verification:** Initial E15 persistence checks and shared operational/access checks
 
 ## Build
 
-### 1. Establish the development environment
+### 1. Development environment
 
-- [ ] Initialize version control if still absent; do not overwrite existing research or planning files.
-- [ ] Create frontend, backend, tests, and infrastructure directories following the selected architecture.
-- [ ] Pin dependencies and document supported runtime versions.
-- [ ] Add development configuration templates without real credentials.
-- [ ] Add commands for formatting, linting, type checks, and automated tests; run the same commands in CI when configured.
-- [ ] Provide reproducible local database, storage, and worker setup.
+- [ ] Create the application directories specified by the confirmed design.
+- [ ] Preserve existing version-control history; avoid an accidental nested repository.
+- [ ] Pin supported dependency/runtime versions.
+- [ ] Add configuration templates without real credentials.
+- [ ] Document startup, migrations, formatting, typing, and focused test commands.
+- [ ] Provide reproducible database/storage/queue/worker startup.
+- [ ] Run relevant commands in CI.
 
-### 2. Implement persistence and access
+### 2. Persistence and access
 
-- [ ] Add migrations for identity references, investigations, notes, jobs, and shared record metadata.
-- [ ] Implement the selected authentication/session flow and server-side ownership checks.
-- [ ] Support creating, listing, opening, renaming, and deleting an investigation with defined behavior for its existing records.
-- [ ] Establish revision/concurrency handling so background results do not overwrite user changes.
-- [ ] Preserve user edits and revisions; add reviewer-specific history in stage 05 rather than building it before claims exist.
+- [ ] Add migrations for identities/sessions, investigations, notes, jobs, attempts, and events.
+- [ ] Implement the chosen session integration and server-side access scope.
+- [ ] Create/list/open/rename/delete investigations with explicit lifecycle behavior.
+- [ ] Save editable notes and revision history.
+- [ ] Apply optimistic concurrency so late jobs cannot overwrite newer work.
+- [ ] Reserve reviewer history for stage 05 rather than treating every edit as a conclusion.
 
-### 3. Build the bilingual application shell
+### 3. Bilingual shell
 
-- [ ] Add Arabic/English localization, language switching, RTL layout, and mixed-direction text handling.
-- [ ] Build sign-in/access screens, investigation list, and investigation shell.
-- [ ] Establish reusable navigation, forms, citation placeholders, loading, empty, and error states.
-- [ ] Make keyboard navigation, labels, focus, and readable contrast part of shared components.
+- [ ] Implement Arabic/English localization, switching, RTL, and mixed-direction rendering.
+- [ ] Build access screens, investigation list, and workspace shell.
+- [ ] Establish reusable forms, navigation, citation placeholders, and status/error components.
+- [ ] Include keyboard access, focus, readable contrast, and labels.
 
-### 4. Establish jobs and service boundaries
+### 4. Jobs and service boundaries
 
-- [ ] Implement a consistent queued/running/succeeded/failed/cancelled state contract.
-- [ ] Add authorized status retrieval and safe retry/cancellation behavior.
-- [ ] Pass access scope and input versions to jobs and recheck authorization before reading private inputs.
-- [ ] Define connector/model interfaces and use test doubles in automated tests.
-- [ ] Add health/readiness checks and structured logs that omit private content and secrets by default.
+- [ ] Persist job state and input/access revisions.
+- [ ] Commit job creation and an outbox entry atomically; retry dispatch safely.
+- [ ] Implement idempotent attempts, authorized retry, and cooperative cancellation.
+- [ ] Persist progress events; support SSE reconnect and authorized status polling.
+- [ ] Preserve domain outcomes separately from execution state.
+- [ ] Recheck access before reading job inputs and before exposing results.
+- [ ] Define source/model adapters and test doubles without duplicating core logic.
+- [ ] Add health/readiness checks and logs that omit private content/secrets by default.
 
-### 5. Build baseline security
+### 5. Session and lifecycle controls
 
-- [ ] Configure secure session handling, allowed origins, CSRF protection where applicable, and request limits.
-- [ ] Keep secrets server-side and exclude local credentials, uploads, and private logs from version control.
-- [ ] Ensure database, file, and job identifiers do not bypass authorization.
-- [ ] Ensure deletion and access checks cover current investigation/job records; extend them to files during stage 03.
+- [ ] Configure origins, secure cookies, expiry/revocation, CSRF where applicable, and request limits.
+- [ ] Keep credentials, private uploads, and private logs out of version control.
+- [ ] Ensure guessed IDs do not bypass investigation/job access.
+- [ ] Delete or revoke current investigation/job records consistently; extend to files in stage 03.
 
-## API and Screen Checklist
+## API and UI
 
-Endpoint paths are examples to finalize when designing the API.
-
-- [ ] Implement investigation list/create operations, for example `GET/POST /investigations`.
-- [ ] Implement investigation detail/update/delete, for example `GET/PATCH/DELETE /investigations/{investigation_id}`.
-- [ ] Implement job status and authorized retry/cancel actions, for example `GET /jobs/{job_id}`.
-- [ ] Add a public health endpoint without leaking restricted diagnostic details.
-- [ ] Connect investigation list, create form, language switch, workspace shell, and job-status components to the API.
+- [ ] Implement `GET/POST /investigations` and authorized detail/update/delete.
+- [ ] Implement note persistence and revision-protected changes.
+- [ ] Implement job status/events/retry/cancel endpoints.
+- [ ] Connect the access flow, list/create/reopen screens, language switch, and statuses.
+- [ ] Expose a minimal public health response without restricted diagnostics.
 
 ## Check
 
-- [ ] A fresh environment can start the application and apply migrations using documented commands.
-- [ ] An authorized user can create an investigation and reopen it after restart.
-- [ ] A second user cannot read, edit, delete, or inspect jobs belonging to the first.
-- [ ] Both languages render correctly; Arabic navigation uses RTL without corrupting URLs/numbers.
-- [ ] A test job reports success/failure and can be retried without duplicate side effects.
-- [ ] Invalid sessions, unavailable services, and concurrent edits produce clear outcomes.
-- [ ] The formatting, type, and baseline test commands pass locally and in CI if configured.
+- [ ] Fresh startup and migrations work from documented commands.
+- [ ] A user creates and reopens an investigation after restart.
+- [ ] A second user cannot inspect or modify that investigation or its jobs.
+- [ ] Arabic navigation preserves URLs, numerals, and mixed-direction text.
+- [ ] Queue interruption/retry does not duplicate committed effects.
+- [ ] Cancellation, invalid sessions, and revision conflicts have clear outcomes.
+- [ ] Relevant formatting/types/tests pass.
 
-- [ ] Complete the working flow: start the app → sign in → switch language → create/reopen a private investigation.
+## Completion Record
 
-**Next:** [Stage 03 — Content intake and provenance](03-content-intake.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Start → sign in → switch language → create/reopen private investigation.
+
+**Next:** [Stage 03 — Content Intake](03-content-intake.md)

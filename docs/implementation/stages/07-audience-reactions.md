@@ -1,84 +1,95 @@
 # Stage 07 — Audience-Reaction Analysis
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P5; source feasibility begins during P0  
+**Status:** Planned  
+**Prerequisites:** Shared intake/retrieval/model interfaces and a usable reaction source  
+**Integration dependency:** Stage 08/09 interfaces for chat/report inclusion  
+**Capability:** F07  
+**Evaluation:** E11, E12, E13, E14; extended E9/E15  
+**Decisions/checks:** DEC-09, DEC-10, DEC-11, DEC-15; SP4
 
-- [ ] Test at least one permitted news-comment or social connector for automatic search, useful Arabic/English reactions, and available context.
-- [ ] Check retrieval, processing, storage, refresh/deletion, and export conditions separately.
-- [ ] Select sentiment and target-conditioned stance models and define their input/output formats.
-- [ ] Set collection caps, sample-size rules, and handling for mixed/uncertain predictions.
-- [ ] Define whether displayed aggregates use model labels, reviewed labels, or both.
+## Choose and Test Access
 
-Run source-access checks alongside core development; unavailable reactions must not block claim investigation. No social provider is selected yet. Use free access first; paid access requires separate approval.
+- [ ] Test a permitted automatic source for Arabic/English usefulness and context availability.
+- [ ] Record collection, processing, storage, refresh/deletion, export, and training conditions separately.
+- [ ] Select separate sentiment and target-conditioned stance baselines.
+- [ ] Define collection/resource caps, minimal usable data/context, and uncertainty policy.
+- [ ] Define whether dashboards show model labels, reviewed labels, or explicitly combined results.
+
+No social provider is selected. Use a bounded free-first pilot; paid access needs a separately authorized cap. Source failure must not block the core investigation.
 
 ## Build
 
-### 1. Define and preserve the target
+### 1. Decision target
 
-- [ ] Ask the user to select the decision/issue and collection window explicitly.
-- [ ] Store target wording, context, entities, language, and version.
-- [ ] Keep decision-relative stance separate from whether an announcement is genuine or a claim is correct.
-- [ ] Define support/oppose/no-clear-position and a separate uncertain/abstained processing state.
-- [ ] Define mixed sentiment, conditional support, sarcasm, missing context, and quoted disagreement rules.
+- [ ] Ask users to select the decision/issue and collection window.
+- [ ] Store wording, context, entities, language, and target revision.
+- [ ] Keep support/opposition distinct from whether an announcement is genuine.
+- [ ] Define support/oppose/no-clear-position separately from uncertain/abstained states.
+- [ ] Write mixed sentiment, conditional support, sarcasm, quotation, and missing-context rules.
 
-### 2. Implement bounded automatic collection
+### 2. Automatic collection and filtering
 
-- [ ] Generate Arabic/English queries and useful spelling/entity variants without changing the target.
-- [ ] Search enabled, permitted source APIs/connectors with explicit result/time/resource caps.
-- [ ] Store collection query, dates, source IDs/links, parent/quoted context, and retrieval outcomes.
-- [ ] Retrieve replies/context only where separately permitted and available.
-- [ ] Mark missing replies, inaccessible context, rate limits, and partial failures.
-- [ ] Identify unrelated material and duplicate/reposted content; retain exclusion reasons.
-- [ ] Do not use optional user-submitted social posts as a replacement for automatic discovery.
+- [ ] Generate bounded Arabic/English query variants without changing the target.
+- [ ] Search enabled connectors with explicit result/time/resource caps.
+- [ ] Store query/window/source IDs, links, retrieved/context versions, and outcomes.
+- [ ] Retrieve parent/quoted/reply context only where available and permitted.
+- [ ] Report missing context, quotas, inaccessible replies, and partial failures.
+- [ ] Identify unrelated and duplicate/reposted material; retain exclusion reasons.
+- [ ] Preserve original author position separately from quoted text.
+- [ ] Do not substitute optional user-submitted posts for automatic discovery.
 
-### 3. Implement and test sentiment and stance
+### 3. Sentiment and stance
 
-- [ ] Evaluate candidate multilingual and Arabic sentiment checkpoints against actual collected text.
-- [ ] Build a documented target-conditioned stance baseline; do not mistake a pretrained encoder for a trained stance classifier.
-- [ ] Label a small test collection to check both classifiers; use independent annotation and resolve disagreements where feasible.
-- [ ] Evaluate unfamiliar targets, dialects, code-switching, Arabizi, negation, quotation, sarcasm, and conditional support.
-- [ ] Keep original-language text; translation may be a comparison baseline, not the only Arabic processing path.
-- [ ] Record model revisions, preprocessing, target version, uncertainty, and reviewer corrections.
+- [ ] Evaluate candidate sentiment models on actual collected Arabic/English text.
+- [ ] Build a documented target-conditioned stance baseline.
+- [ ] Annotate a development pilot independently and resolve disagreements.
+- [ ] Test unfamiliar decisions, dialects, Arabizi, code-switching, sarcasm, negation, and conditional support.
+- [ ] Preserve original language; translation can be a comparison, not the sole Arabic path.
+- [ ] Record model/preprocessing/target versions, uncertainty, and reviewer corrections.
 
-### 4. Summarize reasons and aggregate honestly
+### 4. Reasons and sample aggregates
 
-- [ ] Link each supporting/opposing reason to reaction examples.
-- [ ] Define grouping and counting rules so repeated copies do not imply independent recurrence.
-- [ ] Allow multiple reasons per reaction; explain when reason percentages do not sum to 100%.
-- [ ] Show retrieved, excluded, deduplicated, analysed, uncertain, and classified counts.
-- [ ] State denominators separately for sentiment, stance, and reason summaries.
-- [ ] Show collection dates, sources, unavailable context, and sample limitations.
-- [ ] Define minimum usable-sample/context rules and show an inadequate-data state when they are not met.
+- [ ] Link every reason to relevant original reaction examples.
+- [ ] Define grouping/counting units and avoid treating copied text as independent recurrence.
+- [ ] Allow multiple reasons per reaction; explain overlapping percentages.
+- [ ] Reconcile retrieved, excluded, duplicate, eligible, classified, uncertain, and failed counts.
+- [ ] Use separate sentiment/stance denominators where coverage differs.
+- [ ] Show source/date/window/context limits and sample-only language.
+- [ ] Provide inadequate-data outcomes under the agreed acceptance rules.
+- [ ] Keep effective reviewed-label overrides explicit in any combined aggregate.
 
-### 5. Add inspection, review, and persistence
+### 5. Inspection and persistence
 
-- [ ] Build target/source/window controls, job status, distributions, reasons, and original-reaction views.
-- [ ] Separate low confidence from a prediction of no clear position.
-- [ ] Make reviewer overrides identifiable and decide whether displayed aggregates use reviewed or model labels.
-- [ ] Save sample/version/configuration links for chat and reporting.
-- [ ] Apply source refresh/deletion rules to raw text, examples, derived results, caches, and exports.
+- [ ] Build target/source/window controls, collection status, distributions, reasons, and original-reaction views.
+- [ ] Separate low confidence from confident no-clear-position predictions.
+- [ ] Preserve original model outputs when recording human changes.
+- [ ] Save collection/target/model versions for chat/reports.
+- [ ] Propagate source refresh/deletion to raw text, examples, derived results, caches, and exports.
 
-## Data, API, and Screen Checklist
+## API and Data
 
-- [ ] Store decision targets/versions, collection runs, reactions/context, duplicates, exclusions, predictions, reason groups, and review changes.
-- [ ] Implement collection submission, for example `POST /investigations/{investigation_id}/reaction-collections`.
-- [ ] Implement authorized sample/result retrieval, for example `GET /reaction-collections/{collection_id}`.
-- [ ] Expose reaction inspection and reviewer corrections without losing original model outputs.
-- [ ] Connect the target form, source/coverage status, sample dashboard, reaction inspector, and review controls.
+- [ ] Store targets/revisions, collection runs, reactions/context, exclusions, predictions, reasons, and reviews.
+- [ ] Implement `POST /investigations/{id}/reaction-collections`.
+- [ ] Implement authorized sample/result access and reviewer corrections.
+- [ ] Connect collection controls, sample dashboard, reaction inspector, and review UI.
 
 ## Check
 
 - [ ] Negative sentiment can coexist with support; questions need not imply opposition.
-- [ ] Irrelevant targets, quoted rumors, copies, missing parents, and unavailable replies are handled explicitly.
-- [ ] Counts and denominators reconcile, including exclusions and uncertain predictions.
-- [ ] Reasons are supported by examples and do not exaggerate prevalence or invent consensus.
-- [ ] Report sentiment/stance per-class metrics and macro-F1, annotation agreement, retrieval relevance, latency, and cost.
-- [ ] Split related threads, translations, and targets appropriately; evaluate unseen decisions.
-- [ ] Empty or unavailable reaction sources leave core investigation operational.
-- [ ] No screen presents sample agreement as truth or general public opinion.
-- [ ] Test the chosen sample-size and uncertainty rules, including too few reactions and ambiguous predictions.
+- [ ] Wrong targets, quoted disagreement, copies, and missing parents are handled explicitly.
+- [ ] Counts/denominators reconcile and reasons remain grounded.
+- [ ] Measure retrieval relevance, separate classifier metrics, reason quality, latency, and cost.
+- [ ] Group threads/translations/events and evaluate unseen targets.
+- [ ] Show honest unavailable/inadequate-data states and preserve core investigation.
+- [ ] Demonstrate a real automatic collection route before marking F07 validated.
 
-- [ ] Complete the working flow: specify a decision → collect reactions → inspect sentiment/stance and reasons → review/save sample findings.
+## Completion Record
 
-**Next:** [Stage 08 — Bilingual investigation chatbot](08-investigation-chatbot.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Specify decision → collect → inspect sentiment/stance/reasons → review/save sample findings.
+
+**Integration:** [Stage 08 — Chatbot](08-investigation-chatbot.md) and [Stage 09 — Reporting](09-reporting-and-public-experience.md).

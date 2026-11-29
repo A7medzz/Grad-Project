@@ -1,73 +1,83 @@
 # Stage 08 — Bilingual Investigation Chatbot
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P3; comparison/reaction integration during P4–P5  
+**Status:** Planned  
+**Prerequisite:** Accessible document/search/investigation services; branch analysis only when available  
+**Capability:** F09  
+**Evaluation:** E9  
+**Decisions:** DEC-06, DEC-11, DEC-15
 
-- [ ] Select the generation model/provider and its private-data processing settings.
-- [ ] Define context/token limits, conversation retention, and JSON or streamed delivery.
-- [ ] Define which selected documents/records chat can use and when enabled search is offered.
+## Choose
+
+- [ ] Select generator/provider and private-data processing configuration.
+- [ ] Set context/token/time/tool budgets and conversation retention.
+- [ ] Define response streaming, selected scope, and additional-search behavior.
 
 ## Build
 
-### 1. Define scope and conversation state
+### 1. Conversation scope
 
-- [ ] Let the user see/select the current investigation and document scope.
-- [ ] Preserve follow-up context, question targets, language preference, and scope changes.
-- [ ] Store chat messages under the same access and retention rules as their investigation.
-- [ ] Keep user-authored notes and reviewer conclusions distinct from chat/model content.
+- [ ] Let users see/select the investigation and documents in scope.
+- [ ] Preserve follow-up target, language preference, and scope changes.
+- [ ] Store history under investigation access and retention rules.
+- [ ] Keep notes/reviewer conclusions distinct from chat content.
 
-### 2. Reuse retrieval and analysis services
+### 2. Shared services and tools
 
-- [ ] Retrieve only authorized passages and saved analyses relevant to the question.
-- [ ] Use stage 04 search and existing investigation services rather than duplicate pipelines.
-- [ ] Include provenance, dates, input versions, and analysis/review status in answer context.
-- [ ] Answer questions about comparisons/reactions only when those records exist and are accessible.
-- [ ] When additional search is needed, state that need and use only enabled, bounded search capabilities.
-- [ ] Report unavailable connectors and missing evidence instead of inventing results.
+- [ ] Retrieve only authorized passages and saved analyses.
+- [ ] Reuse search, historical checks, evidence, comparison, and audience services.
+- [ ] Include provenance, dates, exact versions, and review status.
+- [ ] Answer branch questions only when relevant saved records exist.
+- [ ] Make additional search explicit and use only enabled bounded capabilities.
+- [ ] Report unavailable connectors/material rather than inventing results.
+- [ ] Use the shared model-heavy admission policy; do not bypass GPU scheduling.
 
-### 3. Generate supported responses
+### 3. Grounded responses
 
-- [ ] Cite stable passage/page references and distinguish source content from AI interpretation.
-- [ ] Distinguish historical verdicts, provisional analyses, and reviewer conclusions.
-- [ ] State uncertainty, conflicting sources, and stale analysis.
-- [ ] Explain reasons summaries as findings about the collected sample only.
-- [ ] Support Arabic/English answers while preserving original-language evidence.
-- [ ] Check citation validity programmatically and evaluate whether passages actually support answer claims.
+- [ ] Cite exact passage/page references.
+- [ ] Distinguish document statements, historical verdicts, provisional results, and human conclusions.
+- [ ] Identify stale results, conflicts, missing evidence, and processing failures accurately.
+- [ ] Describe audience reasons only as collected-sample findings.
+- [ ] Generate Arabic/English answers while preserving original-language evidence.
+- [ ] Validate citation integrity and separately evaluate semantic support/coverage.
 
-### 4. Constrain model actions
+### 4. Model actions
 
-- [ ] Treat article/PDF/post instructions as untrusted data, not operational commands.
-- [ ] Allow only necessary read/search operations through validated server-side interfaces.
-- [ ] Recheck permissions on each tool/retrieval call; never rely on the model to enforce access.
-- [ ] Do not silently edit claims, notes, reviewer decisions, or target definitions.
-- [ ] Set context, token, time, and resource limits; redact private content from diagnostic logs.
+- [ ] Treat source instructions as data, not operational authority.
+- [ ] Limit initial tools to validated read/search operations.
+- [ ] Recheck access scope at each tool call.
+- [ ] Prevent silent changes to claims, targets, notes, or conclusions.
+- [ ] Apply context/tool/time budgets and content-redacted diagnostics.
 
-### 5. Build the chat experience
+### 5. Chat UI
 
-- [ ] Add chat panel, scope indicator, source links, job/stream status, and retry handling.
-- [ ] Preserve mixed Arabic/English text, URLs, numerals, and RTL message readability.
-- [ ] Make unsupported, partial, and interrupted answers clearly identifiable.
-- [ ] Handle context-window truncation without silently substituting a different investigation.
+- [ ] Build scope indicator, messages, citations, stream/job state, and retry.
+- [ ] Preserve Arabic/English mixing, URLs, numerals, and readable RTL.
+- [ ] Identify partial/interrupted/unsupported answers.
+- [ ] Handle truncation without substituting a different investigation.
 
-## Data, API, and Screen Checklist
+## API and Data
 
-- [ ] Store conversation scope, messages, retrieval references, enabled operations, and model run/configuration.
-- [ ] Implement conversation creation, for example `POST /investigations/{investigation_id}/conversations`.
-- [ ] Implement authorized message submission/answers, for example `POST /conversations/{conversation_id}/messages`.
-- [ ] Implement authorized history, for example `GET /conversations/{conversation_id}/messages`.
-- [ ] Connect the chat panel, selected-material control, citation viewer, and search/coverage indicators.
+- [ ] Store scope, messages, retrieved references, enabled tools, and model runs.
+- [ ] Implement conversation creation and authorized message submission.
+- [ ] Implement authorized history and answer delivery/reconnect behavior.
+- [ ] Connect selected-material controls, citations, and coverage states.
 
 ## Check
 
-- [ ] Ask about a PDF claim, prior check, contradicting passage, missing evidence, comparison, and reaction reason.
+- [ ] Ask about PDF claims, prior checks, contradiction, gaps, and available branch results.
 - [ ] Test follow-ups and scope changes in both languages.
-- [ ] Missing supporting material produces an honest limitation rather than a fabricated citation.
-- [ ] Malicious document instructions cannot expose another investigation, invoke unauthorized actions, or change records.
-- [ ] Citation destinations and answers remain scoped and correctly versioned.
-- [ ] Reruns, interrupted streams, source deletion, and stale records have understandable behavior.
-- [ ] Measure citation support, faithfulness, appropriate abstention, context handling, latency, and cost.
+- [ ] Missing material yields an honest limitation.
+- [ ] Source instructions cannot expose another investigation or invoke unauthorized changes.
+- [ ] Verify versioned citations, source deletion, stale records, retries, and interrupted streams.
+- [ ] Measure E9 citation support/coverage, faithfulness, uncertainty, context, latency, and cost.
 
-- [ ] Complete the working flow: select investigation material → ask in Arabic/English → inspect citations → ask a follow-up → handle a question with missing evidence.
+## Completion Record
 
-**Next:** [Stage 09 — Reporting and public experience](09-reporting-and-public-experience.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Select material → ask in Arabic/English → inspect citations → follow up → handle missing evidence.
+
+**Next:** [Stage 09 — Reporting and Public Experience](09-reporting-and-public-experience.md)
