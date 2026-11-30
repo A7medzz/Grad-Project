@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-11-30T00:47:46Z",
+  "database": {
+    "documents": {
+      "AVeriTeC": 6320,
+      "AraFacts": 3659,
+      "AraStance": 2352
+    },
+    "passages": 58103,
+    "factChecks": {
+      "AVeriTeC": 3568,
+      "AraFacts": 18598,
+      "SemEval2025-T7": 99935
+    },
+    "semanticIndex": {
+      "ready": true,
+      "passages": 58117,
+      "factChecks": 122101
+    }
+  },
+  "gateThreshold": 0.55,
+  "F01_arastance": {
+    "bm25": {
+      "queries": 185,
+      "S@1": 0.778,
+      "S@10": 0.919,
+      "MRR@10": 0.831,
+      "p50_ms": 5.5,
+      "p95_ms": 15.7
+    },
+    "dense": {
+      "queries": 185,
+      "S@1": 0.546,
+      "S@10": 0.827,
+      "MRR@10": 0.655,
+      "p50_ms": 60.4,
+      "p95_ms": 73.4
+    },
+    "hybrid": {
+      "queries": 185,
+      "S@1": 0.719,
+      "S@10": 0.914,
+      "MRR@10": 0.797,
+      "p50_ms": 85.1,
+      "p95_ms": 228.3
+    }
+  },
+  "F01_averitec": {
+    "bm25": {
+      "queries": 415,
+      "S@1": 0.535,
+      "S@10": 0.788,
+      "MRR@10": 0.617,
+      "p50_ms": 3.0,
+      "p95_ms": 6.4
+    },
+    "dense": {
+      "queries": 415,
+      "S@1": 0.59,
+      "S@10": 0.817,
+      "MRR@10": 0.665,
+      "p50_ms": 18.6,
+      "p95_ms": 26.9
+    },
+    "hybrid": {
+      "queries": 415,
+      "S@1": 0.634,
+      "S@10": 0.839,
+      "MRR@10": 0.704,
+      "p50_ms": 45.5,
+      "p95_ms": 91.5
+    }
+  },
+  "F04_semeval_ar": {
+    "bm25": {
+      "queries": 78,
+      "S@1": 0.038,
+      "S@10": 0.679,
+      "MRR@10": 0.311,
+      "p50_ms": 3.8,
+      "p95_ms": 12.7
+    },
+    "dense": {
+      "queries": 78,
+      "S@1": 0.192,
+      "S@10": 0.487,
+      "MRR@10": 0.32,
+      "p50_ms": 28.1,
+      "p95_ms": 57.6
+    },
+    "hybrid": {
+      "queries": 78,
+      "S@1": 0.051,
+      "S@10": 0.692,
+      "MRR@10": 0.3,
+      "p50_ms": 29.0,
+      "p95_ms": 53.0
+    }
+  },
+  "F04_semeval_en": {
+    "bm25": {
+      "queries": 300,
+      "S@1": 0.233,
+      "S@10": 0.473,
+      "MRR@10": 0.307,
+      "p50_ms": 13.0,
+      "p95_ms": 31.1
+    },
+    "dense": {
+      "queries": 300,
+      "S@1": 0.173,
+      "S@10": 0.457,
+      "MRR@10": 0.262,
+      "p50_ms": 49.6,
+      "p95_ms": 95.5
+    },
+    "hybrid": {
+      "queries": 300,
+      "S@1": 0.243,
+      "S@10": 0.537,
+      "MRR@10": 0.345,
+      "p50_ms": 107.2,
+      "p95_ms": 207.2
+    }
+  },
+  "F04_semeval_en_to_ar": {
+    "bm25": {
+      "queries": 78,
+      "S@1": 0.526,
+      "S@10": 0.654,
+      "MRR@10": 0.568,
+      "p50_ms": 11.0,
+      "p95_ms": 33.0
+    },
+    "dense": {
+      "queries": 78,
+      "S@1": 0.218,
+      "S@10": 0.59,
+      "MRR@10": 0.352,
+      "p50_ms": 37.4,
+      "p95_ms": 84.4
+    },
+    "hybrid": {
+      "queries": 78,
+      "S@1": 0.436,
+      "S@10": 0.692,
+      "MRR@10": 0.53,
+      "p50_ms": 37.7,
+      "p95_ms": 78.9
+    }
+  },
+  "F04_arafacts": {
+    "bm25": {
+      "queries": 300,
+      "S@1": 0.593,
+      "S@10": 0.793,
+      "MRR@10": 0.661,
+      "p50_ms": 6.2,
+      "p95_ms": 10.9
+    },
+    "dense": {
+      "queries": 300,
+      "S@1": 0.36,
+      "S@10": 0.677,
+      "MRR@10": 0.481,
+      "p50_ms": 32.0,
+      "p95_ms": 46.0
+    },
+    "hybrid": {
+      "queries": 300,
+      "S@1": 0.61,
+      "S@10": 0.813,
+      "MRR@10": 0.675,
+      "p50_ms": 32.7,
+      "p95_ms": 87.4
+    }
+  },
+  "F04_gate": {
+    "goldInTop20": 253,
+    "queries": 428,
+    "byThreshold": {
+      "0.4": {
+        "goldKept": 0.996,
+        "bestWrongShown": 0.998
+      },
+      "0.45": {
+        "goldKept": 0.996,
+        "bestWrongShown": 0.995
+      },
+      "0.5": {
+        "goldKept": 0.98,
+        "bestWrongShown": 0.984
+      },
+      "0.55": {
+        "goldKept": 0.949,
+        "bestWrongShown": 0.928
+      },
+      "0.6": {
+        "goldKept": 0.85,
+        "bestWrongShown": 0.862
+      },
+      "0.65": {
+        "goldKept": 0.81,
+        "bestWrongShown": 0.771
+      },
+      "0.7": {
+        "goldKept": 0.708,
+        "bestWrongShown": 0.633
+      }
+    }
+  },
+  "F04_service": {
+    "queries": 80,
+    "goldShown": 0.475,
+    "avgShown": 9.84,
+    "p50_ms": 38.5,
+    "note": "hit = gold id or same fact-check URL (copies across datasets are collapsed)"
+  }
+}

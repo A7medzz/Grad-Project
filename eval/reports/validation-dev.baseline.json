@@ -1,0 +1,279 @@
+{
+  "report": {
+    "generatedAt": "2026-11-29T23:12:28.123Z",
+    "F02_passages": {
+      "articles": 74,
+      "passages": 96,
+      "avgPerArticle": 1.297
+    },
+    "F02_languageId": {
+      "accuracy": 1,
+      "byDataset": {
+        "AraFacts_content": {
+          "n": 25,
+          "correct": 25
+        },
+        "AraStance": {
+          "n": 24,
+          "correct": 24
+        },
+        "SemEval2025T7 posts": {
+          "n": 25,
+          "correct": 25
+        }
+      }
+    },
+    "F02_urlGuard": {
+      "cases": 321,
+      "realSourceUrls": 303,
+      "unsafeCases": 18,
+      "mismatches": 0
+    },
+    "F01_arastance": {
+      "docs": 569,
+      "mockOverlap": {
+        "queries": 98,
+        "S@1": 0.663,
+        "S@10": 0.888,
+        "R@10": 0.821,
+        "MRR@10": 0.75,
+        "msPerQuery": 0.514
+      },
+      "bm25": {
+        "queries": 98,
+        "S@1": 0.735,
+        "S@10": 0.908,
+        "R@10": 0.876,
+        "MRR@10": 0.803,
+        "msPerQuery": 0.599
+      }
+    },
+    "F01_directions": {
+      "AR→AR": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.767,
+          "S@10": 0.867,
+          "R@10": 0.867,
+          "MRR@10": 0.799,
+          "msPerQuery": 1.985
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.74,
+          "S@10": 0.867,
+          "R@10": 0.867,
+          "MRR@10": 0.784,
+          "msPerQuery": 1.651
+        }
+      },
+      "AR→EN": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.08,
+          "S@10": 0.133,
+          "R@10": 0.133,
+          "MRR@10": 0.098,
+          "msPerQuery": 1.634
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.08,
+          "S@10": 0.14,
+          "R@10": 0.14,
+          "MRR@10": 0.102,
+          "msPerQuery": 1.392
+        }
+      },
+      "EN→AR": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.033,
+          "S@10": 0.107,
+          "R@10": 0.107,
+          "MRR@10": 0.054,
+          "msPerQuery": 1.71
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.027,
+          "S@10": 0.1,
+          "R@10": 0.1,
+          "MRR@10": 0.046,
+          "msPerQuery": 1.338
+        }
+      },
+      "EN→EN": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.647,
+          "S@10": 0.773,
+          "R@10": 0.773,
+          "MRR@10": 0.689,
+          "msPerQuery": 2.592
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.707,
+          "S@10": 0.813,
+          "R@10": 0.813,
+          "MRR@10": 0.751,
+          "msPerQuery": 2.095
+        }
+      }
+    },
+    "F04_arafacts": {
+      "archive": 3200,
+      "mockOverlap": {
+        "queries": 200,
+        "S@1": 0.755,
+        "S@10": 0.89,
+        "R@10": 0.89,
+        "MRR@10": 0.802,
+        "msPerQuery": 3.628
+      },
+      "bm25": {
+        "queries": 200,
+        "S@1": 0.81,
+        "S@10": 0.905,
+        "R@10": 0.905,
+        "MRR@10": 0.847,
+        "msPerQuery": 3.297
+      }
+    },
+    "F04_semeval": {
+      "ar": {
+        "archive": 3077,
+        "mockOverlap": {
+          "queries": 78,
+          "S@1": 0.692,
+          "S@10": 0.808,
+          "R@10": 0.808,
+          "MRR@10": 0.726,
+          "msPerQuery": 2.848
+        },
+        "bm25": {
+          "queries": 78,
+          "S@1": 0.718,
+          "S@10": 0.833,
+          "R@10": 0.833,
+          "MRR@10": 0.757,
+          "msPerQuery": 3.116
+        }
+      },
+      "en": {
+        "archive": 3191,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.327,
+          "S@10": 0.473,
+          "R@10": 0.449,
+          "MRR@10": 0.374,
+          "msPerQuery": 3.869
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.46,
+          "S@10": 0.6,
+          "R@10": 0.576,
+          "MRR@10": 0.51,
+          "msPerQuery": 3.486
+        }
+      }
+    },
+    "F04_slots": {
+      "claims": 200,
+      "dateDetected": 0.265,
+      "quantityDetected": 0.03,
+      "numberChangeFlagged": {
+        "cases": 200,
+        "rate": 0.225
+      },
+      "negationAddedFlagged": {
+        "cases": 186,
+        "rate": 1
+      },
+      "falseAlarmsOnTrueMatches": {
+        "pairs": 104,
+        "rate": 0.337
+      }
+    }
+  },
+  "examples": {
+    "F02_languageMisses": [],
+    "F02_urlMismatches": [],
+    "F04_missedNumberChanges": [
+      {
+        "id": "VER_1121",
+        "claim": "هل تظهر هذه الصورة فتحة نفق خرج منها 6 أسرى في فلسطين",
+        "changed": "هل تظهر هذه الصورة فتحة نفق خرج منها 13 أسرى في فلسطين"
+      },
+      {
+        "id": "AFP_2067",
+        "claim": "كلمة الدكتور سيف الإسلام للشباب الليبيّ 24/7/2022",
+        "changed": "كلمة الدكتور سيف الإسلام للشباب الليبيّ 31/7/2022"
+      },
+      {
+        "id": "MIS_8762",
+        "claim": "صور حديثة لفوز طلبة جامعة الأغواط في الجزائر بالمرتبة الثالثة من بين 110 جامعات، بعد الفوز على جامعة هارفارد في مناظرات الجامعات.",
+        "changed": "صور حديثة لفوز طلبة جامعة الأغواط في الجزائر بالمرتبة الثالثة من بين 117 جامعات، بعد الفوز على جامعة هارفارد في مناظرات الجامعات."
+      },
+      {
+        "id": "AFP_2565",
+        "claim": "سواها ابن الرافدين وخطبه #خليجي_٢٥_بصراوي",
+        "changed": "سواها ابن الرافدين وخطبه #خليجي_٣٢_بصراوي"
+      },
+      {
+        "id": "FAT_1915",
+        "claim": "زلزال يضرب باكستان بقوة 5,8 درجات",
+        "changed": "زلزال يضرب باكستان بقوة 12,8 درجات"
+      },
+      {
+        "id": "MIS_7809",
+        "claim": "صور تظهر آثار إعصار إيان الذي ضرب كوبا، يوم أمس الثلاثاء 27 سبتمبر/أيلول.",
+        "changed": "صور تظهر آثار إعصار إيان الذي ضرب كوبا، يوم أمس الثلاثاء 34 سبتمبر/أيلول."
+      },
+      {
+        "id": "MIS_1136",
+        "claim": "رسمياً حصل الطالب التونسي وسيم الذوادي على جائزة الشبان الـ10 الأكثر تميزاً لهذا العام عالمياً بعد أن تمكن من حل لغز فيزيائي حيّر العلماء لعدة عقود.",
+        "changed": "رسمياً حصل الطالب التونسي وسيم الذوادي على جائزة الشبان الـ17 الأكثر تميزاً لهذا العام عالمياً بعد أن تمكن من حل لغز فيزيائي حيّر العلماء لعدة عقود."
+      },
+      {
+        "id": "MIS_4519",
+        "claim": "المدير التنفيذي لشركة سيمنس الألمانية، كريستيان بروخ، يقول إنّ “ما يحدث للشبكة الكهربائية الليبية، عبث من المسؤولين حيث إن قيمة التوليد بلغت 5500 ميغا، والحقيقة أننا لا نعلم لماذا يقوم المسؤولون بقطع التيار الكهربائي بهذه الصورة لساعات طويلة”.",
+        "changed": "المدير التنفيذي لشركة سيمنس الألمانية، كريستيان بروخ، يقول إنّ “ما يحدث للشبكة الكهربائية الليبية، عبث من المسؤولين حيث إن قيمة التوليد بلغت 5507 ميغا، والحقيقة أننا لا نعلم لماذا يقوم المسؤولون بقطع التيار الكهربائي بهذه الصورة لساعات طويلة”."
+      }
+    ],
+    "F04_falseAlarms": [
+      {
+        "post": "THE ★ AMERICA ★ ★PROJECT #AZAUDIT 32.4% LOST VOTES IN MARICOPA COUNTY 173,104 votes - These are American citizens living in Maricopa County who cast a vote, primarily by mail, in the election and yet ",
+        "factCheck": "'Lost votes' and 'ghost votes' in Arizona indicate 2020 election was stolen",
+        "lang": "eng"
+      },
+      {
+        "post": "THE ★ AMERICA ★ ★PROJECT #AZAUDIT 32.4% LOST VOTES IN MARICOPA COUNTY 173,104 votes - These are American citizens living in Maricopa County who cast a vote, primarily by mail, in the election and yet ",
+        "factCheck": "Report from Canvassing Work Completed in Arizona's Maricopa County shows more than 200,000 votes lost and/or cast by nonexistent Arizonans.",
+        "lang": "eng"
+      },
+      {
+        "post": "Cell phone geo tracking data coupled with millions of minutes of dropbox security video evidence. Felonies committed across multiple states. 2,000 mules X 38 dropbox visits X 5 illegal votes = 380,000",
+        "factCheck": "2000 Mules Does Prove 2020 Election Was Stolen",
+        "lang": "eng"
+      },
+      {
+        "post": "FACT 95% of the ocean's plastic pollution comes from just ten rivers, all of which are in Asia or Africa. ONCE AGAIN, CANADA IS NOT THE PROBLEM. DON'T LET JUSTIN TRUDEAU FOOL CANADIANS SHARE THIS POST",
+        "factCheck": "90 percent of plastic in the world's oceans comes from ten rivers",
+        "lang": "eng"
+      },
+      {
+        "post": "Protest in Berlin today against the CV Lockdown and tyranny MSM says 20-25K protesters with most headlines says \"thousands of people\"...000 According to police: 800,000 to 1,300,000,000 KELLER 4444",
+        "factCheck": "A Facebook post about an anti-COVID-19 restrictions protest in Berlin uses a photograph that is not from the protest but instead from a Swiss dance party held in 2019.",
+        "lang": "eng"
+      }
+    ]
+  }
+}

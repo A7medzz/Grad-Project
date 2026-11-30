@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Design tokens — mirror the "Tokens" variable collection in the Figma file. */
+@theme {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0f2f5;
+  --color-line: #dde1e7;
+  --color-ink: #14181f;
+  --color-ink-muted: #5b6573;
+  --color-primary: #0f6e6a;
+  --color-primary-soft: #e3f2f0;
+  --color-ai: #5b4fc4;
+  --color-ai-soft: #eeecfb;
+  --color-human: #b5630f;
+  --color-human-soft: #fbefe1;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-warning: #9a6700;
+  --color-warning-soft: #fff6db;
+  --color-success: #1a7f37;
+  --color-success-soft: #e6f4ea;
+  --color-sidebar: #101820;
+  --color-sidebar-ink: #c9d1db;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-sans: "IBM Plex Sans", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+html:lang(ar) body {
+  font-family: var(--font-arabic);
+}
+
+/* Source content keeps its own direction regardless of UI language. */
+.source-text {
+  unicode-bidi: plaintext;
+  text-align: start;
+  line-height: 1.75;
+}
+.source-text:lang(ar),
+[dir="rtl"].source-text {
+  font-family: var(--font-arabic);
+}
+
+mark {
+  background: var(--color-warning-soft);
+  color: inherit;
+  border-radius: 3px;
+  padding-inline: 1px;
+}

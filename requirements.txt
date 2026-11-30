@@ -1,0 +1,18 @@
+# Backend (apps/api + core + scripts). Python 3.10–3.12.
+# Tested on Windows 11 / Python 3.10.11. Install into a virtual environment:
+#   Windows:      scripts\setup.ps1      macOS/Linux:  scripts/setup.sh
+#
+# torch is pulled in by sentence-transformers. On Linux the default PyPI wheel bundles CUDA (~2 GB);
+# setup.sh installs the CPU wheel first from https://download.pytorch.org/whl/cpu to avoid that.
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.12.5
+python-multipart==0.0.32
+httpx==0.28.1
+numpy==2.2.6
+pymupdf==1.28.2
+trafilatura==2.4.0
+sentence-transformers==6.2.0
+transformers==5.17.0
+torch==2.14.0
+huggingface_hub

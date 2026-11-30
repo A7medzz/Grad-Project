@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / web build
+node_modules/
+apps/web/dist/
+
+# Data stays out of git: the prebuilt database is a GitHub Release asset
+# (scripts/fetch_data.py); raw datasets and fixtures are rebuilt locally.
+data/raw/
+data/db/
+data/uploads/
+data/fixtures/
+dist/
+
+# Local logs and secrets
+*.log
+.env
+.env.local

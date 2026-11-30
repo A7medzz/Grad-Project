@@ -3,8 +3,8 @@
 An Arabic–English investigation platform for journalists and fact-checkers, with a simplified experience for the general public.
 
 **Project root:** this folder, currently named `testing/`  
-**Stage:** P0 — technical design and feasibility  
-**Application implementation:** Not started  
+**Stage:** P1/P2 in progress — first three features implemented on branch `feature/p1-workspace-datasets`  
+**Application implementation:** F02 intake, F01 bilingual search and F04 previous checks implemented and tested on the provided datasets (see [Build report](docs/implementation/build-report.md))  
 **Plan version:** 1.1 — 29 November 2026
 
 ## Start Here
@@ -17,6 +17,8 @@ An Arabic–English investigation platform for journalists and fact-checkers, wi
 | [Master build checklist](docs/implementation/README.md) | Progress tracking and links to all ten detailed build stages |
 | [Architecture audit](docs/audits/architecture-audit.md) | Findings, remaining uncertainties, and readiness assessment |
 | [Documentation map](docs/README.md) | Reading order, naming conventions, and maintenance rules |
+| [Build report](docs/implementation/build-report.md) | What is implemented, how to install, run and test it, measured results |
+| [UI design](docs/design/README.md) | Figma screens for the implemented workspace |
 
 ## Main Capabilities
 
@@ -84,11 +86,21 @@ testing/                         # Application/documentation root
         └── architecture-audit.md
 ```
 
-Future application directories are specified in implementation-plan section 10 and will be created when their phases begin. Documentation links resolve within this root, so the folder can be moved as a unit.
+Application code now lives beside the docs: `apps/api` (FastAPI), `apps/web` (React + Vite), `core/` (domain modules), `scripts/`, `tests/`, `eval/` and `data/` (git-ignored; see the build report). Remaining directories from implementation-plan section 10 are created when their phases begin. Documentation links resolve within this root, so the folder can be moved as a unit.
 
 ## Status and Setup
 
-The project currently contains planning documents. Runnable setup, dependency manifests, environment templates, and test commands will be added with implementation.
+The first workflow is runnable. Full instructions, measured results and limits are in the [build report](docs/implementation/build-report.md).
+
+```powershell
+# Windows — one-time setup (venv + requirements + npm + prebuilt dataset database), then start
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1        # API :8000 + web :5173 + smoke test
+```
+```bash
+# macOS / Linux
+bash scripts/setup.sh && bash scripts/start.sh
+```
 
 Use these status definitions:
 

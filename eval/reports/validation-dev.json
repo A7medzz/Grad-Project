@@ -1,0 +1,287 @@
+{
+  "report": {
+    "generatedAt": "2026-11-30T00:48:04.806Z",
+    "F02_passages": {
+      "articles": 74,
+      "passages": 307,
+      "avgPerArticle": 4.149,
+      "medianChars": 257,
+      "maxChars": 1546,
+      "overLimit": 0.016
+    },
+    "F02_languageId": {
+      "accuracy": 1,
+      "byDataset": {
+        "AraFacts_content": {
+          "n": 25,
+          "correct": 25
+        },
+        "AraStance": {
+          "n": 24,
+          "correct": 24
+        },
+        "SemEval2025T7 posts": {
+          "n": 25,
+          "correct": 25
+        }
+      }
+    },
+    "F02_urlGuard": {
+      "cases": 321,
+      "realSourceUrls": 303,
+      "unsafeCases": 18,
+      "mismatches": 0
+    },
+    "F01_arastance": {
+      "docs": 569,
+      "mockOverlap": {
+        "queries": 98,
+        "S@1": 0.663,
+        "S@10": 0.888,
+        "R@10": 0.821,
+        "MRR@10": 0.75,
+        "msPerQuery": 0.524
+      },
+      "bm25": {
+        "queries": 98,
+        "S@1": 0.735,
+        "S@10": 0.908,
+        "R@10": 0.876,
+        "MRR@10": 0.803,
+        "msPerQuery": 0.556
+      }
+    },
+    "F01_directions": {
+      "AR→AR": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.767,
+          "S@10": 0.867,
+          "R@10": 0.867,
+          "MRR@10": 0.799,
+          "msPerQuery": 1.317
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.74,
+          "S@10": 0.867,
+          "R@10": 0.867,
+          "MRR@10": 0.784,
+          "msPerQuery": 1.178
+        }
+      },
+      "AR→EN": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.08,
+          "S@10": 0.133,
+          "R@10": 0.133,
+          "MRR@10": 0.098,
+          "msPerQuery": 1.091
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.08,
+          "S@10": 0.14,
+          "R@10": 0.14,
+          "MRR@10": 0.102,
+          "msPerQuery": 1.072
+        }
+      },
+      "EN→AR": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.033,
+          "S@10": 0.107,
+          "R@10": 0.107,
+          "MRR@10": 0.054,
+          "msPerQuery": 1.185
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.027,
+          "S@10": 0.1,
+          "R@10": 0.1,
+          "MRR@10": 0.046,
+          "msPerQuery": 1.082
+        }
+      },
+      "EN→EN": {
+        "docs": 1644,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.647,
+          "S@10": 0.773,
+          "R@10": 0.773,
+          "MRR@10": 0.689,
+          "msPerQuery": 1.614
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.707,
+          "S@10": 0.813,
+          "R@10": 0.813,
+          "MRR@10": 0.751,
+          "msPerQuery": 1.437
+        }
+      }
+    },
+    "F04_arafacts": {
+      "archive": 3200,
+      "mockOverlap": {
+        "queries": 200,
+        "S@1": 0.755,
+        "S@10": 0.89,
+        "R@10": 0.89,
+        "MRR@10": 0.802,
+        "msPerQuery": 2.538
+      },
+      "bm25": {
+        "queries": 200,
+        "S@1": 0.81,
+        "S@10": 0.905,
+        "R@10": 0.905,
+        "MRR@10": 0.847,
+        "msPerQuery": 5.885
+      }
+    },
+    "F04_semeval": {
+      "ar": {
+        "archive": 3077,
+        "mockOverlap": {
+          "queries": 78,
+          "S@1": 0.692,
+          "S@10": 0.808,
+          "R@10": 0.808,
+          "MRR@10": 0.726,
+          "msPerQuery": 8.118
+        },
+        "bm25": {
+          "queries": 78,
+          "S@1": 0.718,
+          "S@10": 0.833,
+          "R@10": 0.833,
+          "MRR@10": 0.757,
+          "msPerQuery": 6.014
+        }
+      },
+      "en": {
+        "archive": 3191,
+        "mockOverlap": {
+          "queries": 150,
+          "S@1": 0.327,
+          "S@10": 0.473,
+          "R@10": 0.449,
+          "MRR@10": 0.374,
+          "msPerQuery": 8.392
+        },
+        "bm25": {
+          "queries": 150,
+          "S@1": 0.46,
+          "S@10": 0.6,
+          "R@10": 0.576,
+          "MRR@10": 0.51,
+          "msPerQuery": 9.02
+        }
+      }
+    },
+    "F04_slots": {
+      "claims": 200,
+      "dateDetected": 0.265,
+      "quantityDetected": 0.665,
+      "numberChangeFlagged": {
+        "cases": 200,
+        "rate": 0.825
+      },
+      "negationAddedFlagged": {
+        "cases": 186,
+        "rate": 1
+      },
+      "falseAlarmsOnTrueMatches": {
+        "pairs": 104,
+        "rate": 0.481,
+        "bySlot": {
+          "negation": 32,
+          "quantity": 28,
+          "date": 4
+        }
+      }
+    }
+  },
+  "examples": {
+    "F02_languageMisses": [],
+    "F02_urlMismatches": [],
+    "F04_missedNumberChanges": [
+      {
+        "id": "MIS_7809",
+        "claim": "صور تظهر آثار إعصار إيان الذي ضرب كوبا، يوم أمس الثلاثاء 27 سبتمبر/أيلول.",
+        "changed": "صور تظهر آثار إعصار إيان الذي ضرب كوبا، يوم أمس الثلاثاء 34 سبتمبر/أيلول."
+      },
+      {
+        "id": "VER_1901",
+        "claim": "هل صرح قيادي في حماس بأن الحركة تسرعت في هجوم 7 أكتوبر",
+        "changed": "هل صرح قيادي في حماس بأن الحركة تسرعت في هجوم 14 أكتوبر"
+      },
+      {
+        "id": "MIS_4954",
+        "claim": "صورة أيمن حسين لاعب المنتخب العراقي بعدما تعرض إلى لكمات من قبل مشجعين عراقيين بعد تعادل المنتخب العراقي مع الإمارتي 2-2.",
+        "changed": "صورة أيمن حسين لاعب المنتخب العراقي بعدما تعرض إلى لكمات من قبل مشجعين عراقيين بعد تعادل المنتخب العراقي مع الإمارتي 9-2."
+      },
+      {
+        "id": "MIS_3952",
+        "claim": "صورتان لطبيبة تدعى فالنتينا جورجيا عمرها 29 سنة، يقال إنّها كلما دخلت المستشفى، يشفى 70% من المرضى عند مشاهدتها وهي تقوم بعملها، فاُطلق عليها لقب \"الدواء المرئي\" .",
+        "changed": "صورتان لطبيبة تدعى فالنتينا جورجيا عمرها 36 سنة، يقال إنّها كلما دخلت المستشفى، يشفى 70% من المرضى عند مشاهدتها وهي تقوم بعملها، فاُطلق عليها لقب \"الدواء المرئي\" ."
+      },
+      {
+        "id": "MIS_6435",
+        "claim": "صورة لضربات روسية على مدينة أوديسا الأوكرانية، يوم 19 مارس/آذار الجاري.",
+        "changed": "صورة لضربات روسية على مدينة أوديسا الأوكرانية، يوم 26 مارس/آذار الجاري."
+      },
+      {
+        "id": "MIS_10000",
+        "claim": "إصدار عملة موحّدة لدول مجموعة بريكس خلال قمتها التي ستنعقد في 22 أغسطس المقبل في جنوب أفريقيا.",
+        "changed": "إصدار عملة موحّدة لدول مجموعة بريكس خلال قمتها التي ستنعقد في 29 أغسطس المقبل في جنوب أفريقيا."
+      },
+      {
+        "id": "AFP_637",
+        "claim": "حد أفراد الأمن المصري يقف على جثة أحد الصيادين الفلسطينيين الذين قتلوا في البحر قرب الحدود مع القطاع الجمعة 25 سبتمبر 2020 ..",
+        "changed": "حد أفراد الأمن المصري يقف على جثة أحد الصيادين الفلسطينيين الذين قتلوا في البحر قرب الحدود مع القطاع الجمعة 32 سبتمبر 2020 .."
+      },
+      {
+        "id": "FAT_2656",
+        "claim": "احنا شعب مصر يا خائن ستسقط يا بلحة انزل١١_١١_حرر_بلدك‬⁩",
+        "changed": "احنا شعب مصر يا خائن ستسقط يا بلحة انزل١٨_١١_حرر_بلدك‬⁩"
+      }
+    ],
+    "F04_falseAlarms": [
+      {
+        "post": "THE ★ AMERICA ★ ★PROJECT #AZAUDIT 32.4% LOST VOTES IN MARICOPA COUNTY 173,104 votes - These are American citizens living in Maricopa County who cast a vote, primarily by mail, in the election and yet ",
+        "factCheck": "'Lost votes' and 'ghost votes' in Arizona indicate 2020 election was stolen",
+        "lang": "eng"
+      },
+      {
+        "post": "THE ★ AMERICA ★ ★PROJECT #AZAUDIT 32.4% LOST VOTES IN MARICOPA COUNTY 173,104 votes - These are American citizens living in Maricopa County who cast a vote, primarily by mail, in the election and yet ",
+        "factCheck": "Report from Canvassing Work Completed in Arizona's Maricopa County shows more than 200,000 votes lost and/or cast by nonexistent Arizonans.",
+        "lang": "eng"
+      },
+      {
+        "post": "Cell phone geo tracking data coupled with millions of minutes of dropbox security video evidence. Felonies committed across multiple states. 2,000 mules X 38 dropbox visits X 5 illegal votes = 380,000",
+        "factCheck": "2000 Mules Does Prove 2020 Election Was Stolen",
+        "lang": "eng"
+      },
+      {
+        "post": "FACT 95% of the ocean's plastic pollution comes from just ten rivers, all of which are in Asia or Africa. ONCE AGAIN, CANADA IS NOT THE PROBLEM. DON'T LET JUSTIN TRUDEAU FOOL CANADIANS SHARE THIS POST",
+        "factCheck": "90 percent of plastic in the world's oceans comes from ten rivers",
+        "lang": "eng"
+      },
+      {
+        "post": "Protest in Berlin today against the CV Lockdown and tyranny MSM says 20-25K protesters with most headlines says \"thousands of people\"...000 According to police: 800,000 to 1,300,000,000 KELLER 4444",
+        "factCheck": "A Facebook post about an anti-COVID-19 restrictions protest in Berlin uses a photograph that is not from the protest but instead from a Swiss dance party held in 2019.",
+        "lang": "eng"
+      }
+    ]
+  }
+}
