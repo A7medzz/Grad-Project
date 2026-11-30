@@ -58,8 +58,8 @@ Unknown publication dates stay NULL. Provenance roles: `claim_source`, `candidat
   `platform-data-2026-11-30.zip` (193 MB, SHA-256 `272bf56b40c34464c550a6f3ef3cabe728ff0606ef88e3e348ea199a3cfc4aff`).
   It contains only the shared dataset index (no investigations, jobs, uploads or notes). `scripts/fetch_data.py`
   downloads it, verifies the archive and every file against `manifest.json`, installs `data/db/`, and caches the model.
-- *Rebuild from the raw datasets:* extract the zips into `data/raw/` (paths in the header of `scripts/load_datasets.py`),
-  then `python -I scripts/load_datasets.py all` (records ~1 min, vectors ~45 min on CPU, resumable).
+- *Rebuild from the raw datasets* (committed in `data/raw/`, see [data/README.md](../../data/README.md)):
+  `python -I scripts/load_datasets.py all` (records ~1 min, vectors ~45 min on CPU, resumable).
 - *Re-package after changes:* `python -I scripts/package_data.py` → `dist/`.
 
 Licences: AraFacts and AVeriTeC are CC BY-NC 4.0 (non-commercial, attribution); AraStance is research data;
@@ -187,5 +187,6 @@ tests/test_api.py           backend behaviour tests
 eval/                       run_backend_eval.py + reports/
 docs/design/                Figma screenshots
 requirements.txt            pinned Python dependencies
-data/                       git-ignored: raw/, db/, uploads/, fixtures/
+data/                       raw/ + fixtures/ committed; db/ and uploads/ git-ignored
+logs/                       build logs of the first session
 ```

@@ -4,3 +4,6 @@
 *.ps1 text eol=crlf
 *.png binary
 *.pdf binary
+# Source datasets and fixtures are stored byte-for-byte (no line-ending conversion).
+data/raw/** -text -diff
+data/fixtures/** -text -diff

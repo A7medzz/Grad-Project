@@ -1,0 +1,48 @@
+﻿
+> web@0.0.0 dev
+> vite --port 5180 --strictPort
+
+powershell : INFO:     Started server process [17952]
+At line:1 char:302
++ ... tch {} } }; powershell -NoProfile -ExecutionPolicy Bypass -File "C:\U ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [17952]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO:     Waiting for application startup.
+
+  VITE v8.4.0  ready in 641 ms
+
+  ➜  Local:   http://localhost:5180/
+  ➜  Network: use --host to expose
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:65279 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "GET /stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "OPTIONS /investigations HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "POST /investigations HTTP/1.1" 201 Created
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10466.83it/s]
+INFO:     127.0.0.1:65282 - "POST /search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "POST /search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "POST /search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "POST /fact-checks/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "POST /investigations/inv-65b1b24af9/documents HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:65282 - "GET /investigations/inv-65b1b24af9/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "GET /investigations/inv-65b1b24af9/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65282 - "DELETE /investigations/inv-65b1b24af9 HTTP/1.1" 204 No Content
+  ok   database loaded — 58,103 passages, 122,101 fact-checks
+  ok   semantic index — ready
+  ok   web app served
+  ok   web app points at this API — VITE_API_URL=http://localhost:8010
+  ok   CORS allows the web origin — http://localhost:5180
+  ok   Arabic search — مكة تشهد على علامات يوم القيامة: المياه والنيران تخرجان من ن
+  ok   English search
+  ok   cross-language search (EN query → AR results) — نبع ماء في الصين لا يخرج الماء منه إلا بتلاوة القرآن.
+  ok   previous fact-checks — 10 match(es), top: same_claim
+  ok   text intake job — jobs.msg.extracted
+
+All checks passed.
+
+Open http://localhost:5180  -  press Ctrl+C to stop both servers.

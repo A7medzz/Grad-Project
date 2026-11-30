@@ -7,15 +7,15 @@ __pycache__/
 node_modules/
 apps/web/dist/
 
-# Data stays out of git: the prebuilt database is a GitHub Release asset
-# (scripts/fetch_data.py); raw datasets and fixtures are rebuilt locally.
-data/raw/
+# data/raw (source datasets) and data/fixtures (validation samples) are committed.
+# The built database is too large for git (>100 MB): it is a GitHub Release asset (scripts/fetch_data.py).
+# Uploads are private investigation content and never committed.
 data/db/
 data/uploads/
-data/fixtures/
 dist/
 
-# Local logs and secrets
+# Local logs and secrets (the build logs of the first session are kept under logs/)
 *.log
+!logs/**/*.log
 .env
 .env.local
