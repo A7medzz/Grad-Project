@@ -1,0 +1,402 @@
+{
+  "app": {
+    "brand": "Investigation Platform",
+    "mockBanner": "Demo mode: data comes from an in-browser mock. Set VITE_API_URL to use the FastAPI backend.",
+    "apiDown": "Can't reach the API at {{url}}. Start it from the Project folder: python -m uvicorn apps.api.main:app --port 8000",
+    "semanticBuilding": "The semantic (cross-language) index is still building. Keyword search works meanwhile."
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Try again.",
+    "close": "Close"
+  },
+  "nav": {
+    "newInvestigation": "New investigation",
+    "investigations": "Investigations",
+    "documents_one": "{{count}} document",
+    "documents_other": "{{count}} documents",
+    "untitled": "Untitled investigation",
+    "language": "Interface language",
+    "user": "Demo journalist",
+    "userInitial": "J"
+  },
+  "inv": {
+    "crumb": "Investigations / Private",
+    "rename": "Investigation title",
+    "private": "Private",
+    "notes": "Notes",
+    "notesPlaceholder": "Working notes for this investigation…",
+    "save": "Save",
+    "saved": "Saved",
+    "conflict": "Someone else changed this investigation. Reload before saving.",
+    "notFound": "Investigation not found",
+    "notFoundHint": "It may have been deleted, or you may not have access to it.",
+    "none": "No investigations yet. Create one from the sidebar."
+  },
+  "tabs": {
+    "label": "Investigation tasks",
+    "documents": "Documents",
+    "search": "Search",
+    "priorChecks": "Previous checks",
+    "claims": "Claims"
+  },
+  "intake": {
+    "title": "Add content",
+    "subtitle": "Paste text, an article URL, or upload a text-based PDF. Content stays private to this investigation.",
+    "kindLabel": "Content type",
+    "kind": {
+      "text": "Text",
+      "url": "URL"
+    },
+    "titleLabel": "Title (optional)",
+    "textLabel": "Text",
+    "textPlaceholder": "Paste the article or statement here. Arabic and English are both fine.",
+    "charCount": "{{n}} / {{max}} characters",
+    "urlLabel": "Article URL",
+    "urlHelp": "Only http(s) links. Local, private and metadata addresses are blocked.",
+    "pdfDrop": "Drop a text-based PDF here",
+    "pdfChoose": "Choose file",
+    "limits": {
+      "size": "Max 20 MB",
+      "pages": "≤ 200 pages",
+      "textOnly": "Text PDFs only"
+    },
+    "err": {
+      "empty": "Add some content first.",
+      "tooLong": "Text is longer than the 50,000-character limit.",
+      "badUrl": "This is not a valid URL.",
+      "scheme": "Only http and https links are accepted.",
+      "blocked": "This address points to a private, local or metadata host and is blocked.",
+      "notPdf": "This file is not a PDF.",
+      "tooBig": "This PDF is larger than 20 MB."
+    },
+    "private": "Private to you",
+    "submit": "Submit"
+  },
+  "jobs": {
+    "title": "Processing",
+    "empty": "Nothing submitted yet.",
+    "state": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "outcome": {
+      "unsupported": "Unsupported",
+      "partial": "Partial",
+      "rejected": "Rejected"
+    },
+    "running": "Running · {{progress}}%",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "msg": {
+      "fetching": "Fetching and extracting…",
+      "extracting": "Extracting text page by page…",
+      "extracted": "Extracted — open to inspect",
+      "imageOnly": "Image-only PDF — OCR is not supported yet",
+      "blocked": "Blocked: private or metadata address",
+      "badUrl": "Rejected: invalid URL",
+      "cancelled": "Cancelled by you",
+      "queued": "Waiting to start…",
+      "indexing": "Indexing passages for search…",
+      "duplicate": "Already in this investigation — opened the existing copy",
+      "partialPages": "Extracted — some pages had no text",
+      "empty": "Nothing to extract",
+      "tooLong": "Text is over the 50,000-character limit",
+      "tooLarge": "Over the size limit (20 MB)",
+      "notPdf": "Not a PDF file",
+      "malformedPdf": "The PDF is damaged and can't be read",
+      "encryptedPdf": "The PDF is password-protected",
+      "tooManyPages": "More than 200 pages",
+      "dnsFailed": "The site's address could not be found",
+      "httpError": "The site returned an error",
+      "notHtml": "This link is not a web page",
+      "timeout": "The site took too long to respond",
+      "sourceError": "The site could not be reached",
+      "tooManyRedirects": "Too many redirects",
+      "noText": "No article text found on the page (it may be paywalled or script-only)",
+      "internal": "Processing failed unexpectedly",
+      "shortText": "Extracted — only part of the article was in the page (the rest may load with JavaScript)"
+    }
+  },
+  "viewer": {
+    "empty": "No documents yet",
+    "emptyHint": "Submit text, a URL or a PDF to see the extracted passages here.",
+    "document": "Document",
+    "placeholder": "Mock extraction — real text comes from the worker",
+    "meta": {
+      "sourceRole": "Source role",
+      "file": "File",
+      "url": "URL",
+      "language": "Language",
+      "published": "Published",
+      "retrieved": "Retrieved",
+      "version": "Version"
+    },
+    "role": {
+      "claim_source": "Claim source",
+      "candidate_evidence": "Candidate evidence",
+      "previous_check": "Previous check",
+      "reaction": "Reaction"
+    },
+    "lang": {
+      "ar": "Arabic",
+      "en": "English",
+      "mixed": "Mixed",
+      "unknown": "Unknown"
+    },
+    "unknown": "Unknown",
+    "viewLabel": "View",
+    "view": {
+      "original": "Original",
+      "extracted": "Extracted",
+      "side": "Side by side"
+    },
+    "count_one": "{{count}} passage",
+    "count_other": "{{count}} passages",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "page": "p. {{page}}",
+    "pageLabel": "Page {{page}}",
+    "noPage": "web",
+    "paragraph": "¶ {{n}}",
+    "cite": "Citation",
+    "chars": "chars {{start}}–{{end}}",
+    "openOriginal": "Open original",
+    "pdfPreviewNote": "Page preview. The stored original PDF page will render here (react-pdf) once the file API exists.",
+    "pdfOriginal": "Stored original PDF, opened at page {{page}}"
+  },
+  "search": {
+    "label": "Search query",
+    "placeholder": "Search in Arabic or English…",
+    "hint": "Searches Arabic and English sources",
+    "submit": "Search",
+    "filters": "Filters",
+    "unknownDates": "Include unknown dates",
+    "scope": {
+      "investigationOnly": "This investigation only"
+    },
+    "ranking": "Hybrid ranking · keyword + semantic",
+    "idle": "Search across Arabic and English sources",
+    "idleHint": "Results show the original passage, its language, source and dates, so you can check them before using them.",
+    "summary": "{{total}} results · {{en}} English · {{ar}} Arabic",
+    "partial": "Partial results: {{list}} unavailable",
+    "empty": "No matching passages",
+    "emptyHint": "Try other words, the other language, or widen the filters.",
+    "dateUnknown": "Publication date unknown",
+    "private": "Your upload",
+    "rank": "Rank {{n}}",
+    "passage": "Passage ¶ {{n}}",
+    "retrieved": "Retrieved {{date}}",
+    "open": "Open passage",
+    "hide": "Hide details",
+    "use": "Use in investigation",
+    "used": "Added to investigation",
+    "corpus": "Searching {{passages}} passages:",
+    "tryExamples": "Try an example from the datasets:",
+    "semanticMissing": "Keyword results only — semantic index unavailable",
+    "keyword": "kw #{{n}}",
+    "semantic": "sem {{s}}",
+    "keywordTip": "Rank in keyword (BM25) results",
+    "semanticTip": "Semantic similarity (cosine, multilingual embeddings)",
+    "source": "Source"
+  },
+  "prior": {
+    "claimLabel": "Claim under investigation",
+    "claimPlaceholder": "Type or paste one factual claim…",
+    "autoSlots": "Context slots detected automatically",
+    "slots": "Context slots",
+    "slot": {
+      "date": "Date",
+      "quantity": "Quantity",
+      "entity": "Entity",
+      "negation": "Negation",
+      "modality": "Modality"
+    },
+    "modality": {
+      "asserted": "Asserted",
+      "hedged": "Hedged",
+      "reported": "Reported"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "none": "Not found",
+    "editSlots": "Edit slots",
+    "doneEditing": "Done",
+    "find": "Find previous checks",
+    "notice": "Previous fact-checks are historical context about a possibly different claim. They are never copied into an assessment, and a missing match is not evidence either way.",
+    "title": "Previous fact-checks",
+    "count_one": "{{count}} candidate · searched in Arabic and English",
+    "count_other": "{{count}} candidates · searched in Arabic and English",
+    "filterLabel": "Filter matches",
+    "filter": {
+      "all": "All",
+      "same": "Same claim",
+      "related": "Related"
+    },
+    "idle": "Check the context slots, then search for previous fact-checks.",
+    "empty": "No previous check found",
+    "emptyHint": "Nothing matched in either language. This says nothing about whether the claim is true.",
+    "kind": {
+      "same_claim": "Same claim — context matches",
+      "related_different": "Related — different claim"
+    },
+    "verdict": "Publisher’s verdict (original wording):",
+    "table": {
+      "slot": "Slot",
+      "ours": "Your claim",
+      "theirs": "Checked claim",
+      "result": "Result"
+    },
+    "status": {
+      "match": "Matches",
+      "differs": "Differs",
+      "unknown": "Unknown"
+    },
+    "warnReuse": "Do not reuse this verdict: {{slots}} differ from your claim.",
+    "openSource": "Open source",
+    "similarity": "sim {{s}}",
+    "claimDate": "claim made {{date}}",
+    "translation": "EN (dataset translation):",
+    "noVerdict": "not included in this dataset",
+    "saveClaim": "Save as investigation claim",
+    "internalLabel": "internal: {{label}}",
+    "labelTip": "Internal label used only for filtering. The publisher's wording is authoritative.",
+    "label": {
+      "false": "false",
+      "misleading": "misleading",
+      "mixed": "mixed",
+      "true": "true",
+      "unproven": "unproven",
+      "satire": "satire",
+      "other": "unmapped"
+    }
+  },
+  "claims": {
+    "title": "Claims",
+    "count_one": "{{count}} claim",
+    "count_other": "{{count}} claims",
+    "filterLabel": "Filter claims",
+    "filter": {
+      "all": "All"
+    },
+    "status": {
+      "proposed": "AI proposal",
+      "selected": "Selected",
+      "rejected": "Rejected"
+    },
+    "origin": {
+      "extracted": "From document",
+      "direct": "Entered directly"
+    },
+    "kind": {
+      "factual": "Factual",
+      "opinion": "Opinion / prediction",
+      "unverifiable": "Not checkable"
+    },
+    "author": {
+      "ai": "AI",
+      "user": "you"
+    },
+    "empty": "No claims yet",
+    "emptyHint": "Summarise a document to get claim proposals, or enter a claim directly.",
+    "needsBackend": "Summaries and claims need the API (VITE_API_URL). The in-browser mock does not invent them.",
+    "notice": "AI proposals are suggestions linked to the exact source text. Nothing is used until you select it; edits are saved as revisions and never overwritten by a rerun.",
+    "summary": {
+      "title": "Summarise & propose claims",
+      "document": "Document",
+      "run": "Summarise & extract claims",
+      "rerun": "Run again",
+      "noDocs": "Add a document first (Documents tab), or enter a claim directly below.",
+      "heading": "Summary",
+      "none": "No summary statement could be tied to a passage.",
+      "stats": "{{proposed}} new claims · {{duplicate}} already present · {{dropped}} dropped (not found in source) · {{chunks}}/{{total}} parts · {{seconds}} s",
+      "truncated": "Only the first {{covered}} of {{total}} characters were processed (run limit).",
+      "fallback_one": "The model failed on {{count}} part; the extractive baseline was used there.",
+      "fallback_other": "The model failed on {{count}} parts; the extractive baseline was used there.",
+      "unsupportedNumbers": "Number not in cited text: {{numbers}}",
+      "earlier_one": "{{count}} earlier run kept",
+      "earlier_other": "{{count}} earlier runs kept",
+      "fromViewer": "Summarise & extract claims →"
+    },
+    "gen": {
+      "local": "Local model · {{model}}",
+      "baseline": "Extractive baseline",
+      "reason": {
+        "unreachable": "Ollama is not running — sentences are selected from the text instead (no rewording).",
+        "model_not_pulled": "Model {{model}} is not pulled in Ollama — using the extractive baseline.",
+        "disabled": "Generation is disabled (PLATFORM_LLM=off) — using the extractive baseline."
+      },
+      "unknown": "Generator status unknown"
+    },
+    "method": {
+      "llm": "Local model",
+      "extractive": "Extractive baseline",
+      "mixed": "Model + baseline"
+    },
+    "msg": {
+      "queued": "Queued",
+      "reading": "Reading passages",
+      "generating": "Generating",
+      "saving": "Checking against the source",
+      "done": "Done",
+      "partial": "Done — partial",
+      "noText": "No extractable text",
+      "failed": "Failed — nothing was saved",
+      "cancelled": "Cancelled"
+    },
+    "direct": {
+      "title": "Enter a claim directly",
+      "placeholder": "One factual claim, in Arabic or English…",
+      "add": "Add claim"
+    },
+    "grounding": {
+      "normalized": "Quote matched after normalising spelling",
+      "fuzzy": "Quote located approximately — check the source",
+      "rewriteRejected": "Model wording added a number — source sentence kept",
+      "added": "Words not in source: {{words}}"
+    },
+    "action": {
+      "select": "Select",
+      "reject": "Reject",
+      "edit": "Edit",
+      "history": "History",
+      "prior": "Find previous checks"
+    },
+    "edit": {
+      "text": "Claim text",
+      "kind": "Claim type",
+      "note": "Reason for the change (optional)",
+      "cancel": "Cancel",
+      "save": "Save revision",
+      "conflict": "This claim changed elsewhere. The latest version is loaded — review it and edit again."
+    },
+    "change": {
+      "proposed": "proposed",
+      "created": "created",
+      "text": "text edited",
+      "slots": "slots edited",
+      "status": "→ {{value}}",
+      "kind": "type → {{value}}",
+      "note": "note"
+    },
+    "prior": {
+      "outcome": {
+        "same_claim_found_one": "Previous check of the same claim",
+        "same_claim_found_other": "Same claim among {{count}} previous checks",
+        "related_only_one": "{{count}} related check — different context",
+        "related_only_other": "{{count}} related checks — different context",
+        "no_match": "No previous check found"
+      },
+      "stale": "Stale — run on rev {{rev}}",
+      "staleHint": "These results were found for revision {{rev}}. The claim's text or slots changed since — run the search again.",
+      "show": "show",
+      "hide": "hide",
+      "none": "Not searched yet.",
+      "earlier_one": "{{count}} earlier search kept",
+      "earlier_other": "{{count}} earlier searches kept"
+    }
+  }
+}

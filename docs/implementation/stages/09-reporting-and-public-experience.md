@@ -1,73 +1,85 @@
 # Stage 09 — Reporting and Simplified Public Experience
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** Core reports P3; branch integration P4–P5; public experience P6  
+**Status:** Planned  
+**Prerequisite:** Saved investigations and accessible analysis/review services  
+**Capability:** F08 and simplified access to the main investigation flow  
+**Evaluation:** E15, U1, U2  
+**Decisions:** DEC-11, DEC-12, DEC-13, DEC-15
 
-- [ ] Select the first export format and required report sections.
-- [ ] Define whether simplified public use requires an account and set usage limits.
+## Choose
+
+- [ ] Confirm the first export format, sections, language, and citation presentation.
 - [ ] Define export retention, authorized downloads, and source-content restrictions.
-- [ ] Decide whether audience analysis appears in the simplified public interface; do not expose it by default.
+- [ ] Choose public access policy and limits before enabling public submissions.
+- [ ] If anonymous access is selected, define private anonymous ownership/session lifecycle.
+- [ ] Decide whether audience analysis belongs in the public interface.
 
 ## Build
 
-### 1. Complete workspace navigation and history
+### 1. Workspace integration
 
-- [ ] Integrate saved documents, claims, evidence, comparisons, reactions, notes, and review states.
-- [ ] Make changed inputs, stale analyses, unavailable sources, and superseded conclusions visible.
-- [ ] Preserve work across sessions and prevent model reruns from overwriting user edits.
-- [ ] Keep source-specific refresh/deletion conditions effective across all views.
+- [ ] Connect saved documents, claims, evidence, comparisons, reactions, notes, and review history.
+- [ ] Show changed inputs, stale analyses, unavailable sources, and superseded conclusions.
+- [ ] Preserve edits/review records across reruns and sessions.
+- [ ] Keep source conditions effective across every integrated view.
 
-### 2. Implement report assembly
+### 2. Report snapshots
 
-- [ ] Let the user select authorized sections and the report language.
-- [ ] Include claim wording/revision, evidence citations, historical checks, provisional assessments, and reviewer conclusions.
-- [ ] Include comparisons/reaction analyses only when present and selected.
-- [ ] Include sample denominators, collection window, coverage, uncertainty, and review status where applicable.
-- [ ] Check source quotation, storage, attribution, and export restrictions before including content.
-- [ ] Create an explicit report snapshot with input versions; do not imply it remains current after edits.
-- [ ] Implement preview and one selected export format before adding more formats.
-- [ ] Support readable Arabic/English formatting, links, page references, and restricted downloads.
+- [ ] Select authorized sections and report language.
+- [ ] Include claim revision, evidence, historical checks, AI suggestions, and human conclusions distinctly.
+- [ ] Include comparison/reaction sections only when selected and available.
+- [ ] Preserve sample denominators, collection windows, coverage, uncertainty, and review status.
+- [ ] Check permitted source quotation/content before assembly.
+- [ ] Create a snapshot with explicit input versions.
+- [ ] Build HTML preview and the selected first export format.
+- [ ] Test Arabic shaping, mixed-direction references, links, and original page locations.
 
-### 3. Implement the simplified public workflow
+### 3. Public workflow
 
-- [ ] Apply the chosen anonymous/authenticated access and usage-limit policy.
-- [ ] Accept a direct claim, article URL/text, or text-based PDF through existing intake services.
-- [ ] Offer claim selection only when needed.
-- [ ] Present prior checks or evidence-backed explanations with accessible sources and dates.
-- [ ] Explain AI/review status, insufficient evidence, unavailable data, and extraction limits plainly.
-- [ ] Reuse the scoped chatbot for explanations where enabled.
-- [ ] Keep submissions private by default; public access is not automatic public publication.
-- [ ] Do not expose audience-reaction analysis in this experience until its presentation is explicitly decided.
+- [ ] Apply the selected session/access/quota policy.
+- [ ] Reuse direct claim, URL/text, and text-PDF submission.
+- [ ] Ask for claim selection only when needed.
+- [ ] Present relevant historical checks or evidence-backed provisional explanations.
+- [ ] Explain review status, missing evidence, unavailable data, and extraction limits plainly.
+- [ ] Reuse scoped chat where enabled.
+- [ ] Keep submissions private by default; public use does not imply publication.
+- [ ] Expose audience analysis only if its public presentation has been explicitly selected.
 
-### 4. Harden privacy and output delivery
+### 4. Delivery and lifecycle
 
-- [ ] Recheck authorization during report assembly and download, not only when the job starts.
-- [ ] Avoid exposing raw storage paths or making private export URLs permanently public.
-- [ ] Sanitize rendered source text/links and generated report content.
-- [ ] Apply retention/deletion and source revocation rules to cached exports and temporary files.
-- [ ] Test request limits, abuse controls, and actionable failure messages.
+- [ ] Recheck access at assembly and download.
+- [ ] Avoid permanent public private-export URLs and exposed storage paths.
+- [ ] Sanitize rendered content and links.
+- [ ] Apply source removal and retention to exports, previews, caches, and temporary files.
+- [ ] Provide bounded requests and understandable failure/retry states.
 
-## Data, API, and Screen Checklist
+## API and Data
 
-- [ ] Store report snapshots, input versions, selected sections, language, format, access scope, and export-job status.
-- [ ] Implement report generation, for example `POST /investigations/{investigation_id}/reports`.
-- [ ] Implement authorized preview/download, for example `GET /reports/{report_id}`.
-- [ ] Connect public submission/results screens to the same scoped investigation services.
-- [ ] Connect workspace history, report section selection, preview, export status, and simplified source/explanation views.
+- [ ] Store report snapshots, input versions, selected sections, format/language, and export jobs.
+- [ ] Implement `POST /investigations/{id}/reports`.
+- [ ] Implement authorized report preview/download.
+- [ ] Connect report selection/status, workspace history, and public submission/results screens.
+- [ ] Preserve the same access rules across public and professional entry points.
 
 ## Check
 
-- [ ] Exported citations resolve to the intended source/version or explicitly state unavailable material.
-- [ ] AI suggestions, historical assessments, and human conclusions cannot be mistaken for one another.
-- [ ] Arabic/English report previews and exports remain readable with mixed-direction citations.
-- [ ] Reaction sections include sample counts and limitations rather than population claims.
-- [ ] Source restrictions exclude prohibited content from report files and cached previews.
-- [ ] Another user cannot access a report through its identifier, job, preview, or download.
-- [ ] Public users can complete the simplified workflow without seeing private investigations.
-- [ ] Test comprehension and task completion with representative professional/public users.
+- [ ] Exported citations resolve to the intended version or state permitted unavailability.
+- [ ] Historical, AI, and reviewer assessments cannot be confused.
+- [ ] Arabic/English previews/exports preserve readability and references.
+- [ ] Reaction sections include correct sample definitions and limitations.
+- [ ] Restricted source content is excluded from exports/caches.
+- [ ] Other users cannot access private reports through IDs/jobs/downloads.
+- [ ] Public users complete the simplified workflow within their own scope.
+- [ ] Record E15 and representative U1/U2 observations.
 
-- [ ] Complete the professional flow: reopen findings → select report sections → preview → export with citations and review status.
-- [ ] Complete the simplified public flow: submit a claim/document → select a claim if needed → inspect an explanation and its sources.
+## Completion Record
 
-**Next:** [Stage 10 — Validation and deployment](10-validation-and-deployment.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Professional exit:** Reopen findings → select sections → preview → export cited review snapshot.  
+**Public exit:** Submit → select claim where needed → inspect explanation and sources.
+
+**Next:** [Stage 10 — Validation and Deployment](10-validation-and-deployment.md)

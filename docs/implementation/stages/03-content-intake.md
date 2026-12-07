@@ -1,74 +1,87 @@
 # Stage 03 — Content Intake and Provenance
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P1  
+**Status:** Planned  
+**Prerequisite:** Stage 02 persistence, sessions, jobs, and UI shell  
+**Capability:** F02  
+**Evaluation:** E8 and initial E15  
+**Decisions:** DEC-04, DEC-05 as relevant, DEC-11
 
-- [ ] Select article-text and text-based PDF extraction libraries.
-- [ ] Set text length, file size, page count, timeout, and supported-layout limits.
-- [ ] Choose private file storage and how authorized users open original files.
-- [ ] Define which content each connector may store, refresh, delete, and display.
+## Choose
+
+- [ ] Confirm extraction libraries and test representative Arabic/English layouts.
+- [ ] Set text/file/page/time limits and partial/unsupported document outcomes.
+- [ ] Define private original-file delivery and source-specific storage/refresh rules.
 
 ## Build
 
-### 1. Add document and source records
+### 1. Sources, documents, and versions
 
-- [ ] Store source role, origin, visibility, canonical URL, language, known publication date, and retrieval time.
-- [ ] Add document versions, files, extraction outcomes, passages, and source-access restrictions.
-- [ ] Preserve unknown metadata explicitly instead of inventing dates or publishers.
-- [ ] Distinguish user submissions from retrieved original content.
+- [ ] Store source role, acquisition origin, access scope, canonical URL, and language.
+- [ ] Preserve known publication dates and retrieval time; keep unknown metadata explicit.
+- [ ] Add document versions, original files, extraction results, pages, and passages.
+- [ ] Distinguish user-submitted content from independently fetched original material.
+- [ ] Bind each file/passage to its source version.
 
-### 2. Implement safe submission
+### 2. Submission
 
-- [ ] Build text submission with size and encoding limits.
-- [ ] Build URL intake with permitted schemes, network restrictions, timeouts, response limits, and redirect validation.
-- [ ] Block loopback, private, link-local, metadata-service, and other forbidden destinations, including after DNS resolution and redirects.
-- [ ] Build private PDF upload with size/page limits, content validation, generated storage names, and constrained parser execution.
-- [ ] Provide accessible file/job status without exposing storage paths or another user's files.
+- [ ] Implement bounded text submission.
+- [ ] Implement permitted URL schemes, destination checks, redirect revalidation, and response/time limits.
+- [ ] Block forbidden local/private/link-local/metadata-service destinations after resolution and redirects.
+- [ ] Validate PDF content, size, and page count; use generated storage keys and bounded parsing.
+- [ ] Return authorized job/document/version references without storage-path disclosure.
 
-### 3. Extract and preserve references
+### 3. Extraction and viewer
 
-- [ ] Extract article text without claiming inaccessible/paywalled content was retrieved.
-- [ ] Extract text-based PDF pages and identify empty or incomplete extraction.
-- [ ] Report scanned/image-only PDFs as unsupported initially; do not silently add OCR.
-- [ ] Preserve original text alongside search-normalized text.
-- [ ] Create passages with stable version/page/offset references.
-- [ ] Build a viewer that opens a cited passage or PDF page in its source context.
+- [ ] Extract accessible article text without implying paywalled content was retrieved.
+- [ ] Extract PDF text per physical page and flag incomplete/empty results.
+- [ ] Report image-only PDFs as unsupported initially.
+- [ ] Preserve original text alongside normalized search text and offset mappings.
+- [ ] Distinguish one-based physical PDF pages from optional printed page labels.
+- [ ] Create stable passage/span references; web/text citations have no invented PDF page.
+- [ ] Build original/extracted inspection and citation navigation.
 
-### 4. Add shared connectors and preparation
+### 4. Connectors and preparation
 
-- [ ] Implement a connector contract for discovery, fetch, capabilities, errors, quotas, and source conditions.
-- [ ] Add the selected core connectors; route newly fetched material through the same intake process.
-- [ ] Detect canonical duplicates, exact copies, and candidate near-duplicates without discarding provenance.
-- [ ] Prepare passages for stage 04 indexing through an explicit extraction/indexing state.
-- [ ] Preserve Arabic wording, entities, dates, quantities, and negation.
+- [ ] Implement discovery/fetch/context capability contracts, quotas, conditions, and errors.
+- [ ] Add selected core access routes and use the same intake path for fetched content.
+- [ ] Detect canonical/exact/near-duplicates while preserving source and private scope.
+- [ ] Avoid revealing the existence of another user's private duplicate.
+- [ ] Keep extraction state separate from later indexing state.
+- [ ] Preserve meaning-bearing Arabic wording, quantities, entities, and negation.
 
-### 5. Implement lifecycle handling
+### 5. Lifecycle
 
-- [ ] Use idempotent jobs and clear partial-failure outcomes.
-- [ ] Make new source versions distinguishable from old ones; keep citations version-bound.
-- [ ] Expose document-version changes so later search/analysis modules can invalidate stale outputs.
-- [ ] Implement file/passage deletion and source refresh now; extend the same behavior to indexes, caches, and analyses when they are added.
-- [ ] Retain only a minimal unavailable-source marker when required; do not retain prohibited content through history.
+- [ ] Make retries idempotent and partial failures explicit.
+- [ ] Create distinguishable source versions and keep citations version-bound.
+- [ ] Expose version changes for downstream stale-result handling.
+- [ ] Implement deletion/refresh of files, text, and passages.
+- [ ] Retain only permitted unavailable-source markers when content is removed.
 
-## API and Screen Checklist
+## API and UI
 
-- [ ] Implement text/URL/file submission, for example `POST /investigations/{investigation_id}/documents`.
-- [ ] Implement document metadata and authorized content/file access, for example `GET /documents/{document_id}`.
-- [ ] Implement passage retrieval, for example `GET /documents/{document_id}/passages`.
-- [ ] Connect the submission panel, processing status, original/extracted-content viewer, and source metadata panel.
+- [ ] Implement `POST /investigations/{id}/documents` for text/URL/file inputs.
+- [ ] Implement authorized document/version metadata.
+- [ ] Implement `GET /documents/{id}/versions/{version_id}/passages`.
+- [ ] Implement authorized version-specific original-file access.
+- [ ] Connect submission, progress, extraction status, source metadata, and viewer screens.
 
 ## Check
 
-- [ ] Representative Arabic/English text, articles, and text-based PDFs produce inspectable content.
-- [ ] PDF citations resolve to the correct original page.
-- [ ] Broken URLs, blocked destinations, redirects, huge files, malformed PDFs, and extraction failures have explicit outcomes.
-- [ ] Scanned documents are not presented as successfully extracted.
-- [ ] Repeated submissions/retries do not create misleading independent-source counts.
-- [ ] Original wording and normalized search text remain distinguishable.
-- [ ] Private files and passages are inaccessible across users, including through guessed URLs and jobs.
-- [ ] Deletion/refresh tests cover extracted text and passages as well as the original file; later modules add their own derived-data tests.
+- [ ] Representative Arabic/English text, URLs, and text PDFs are inspectable.
+- [ ] Citation pages/spans resolve to the correct original version.
+- [ ] Broken/forbidden URLs, huge/malformed files, and incomplete extraction have explicit outcomes.
+- [ ] Duplicate submissions/retries do not create misleading independent-source counts.
+- [ ] Private originals/passages/jobs cannot be accessed across users.
+- [ ] Refresh/deletion covers extracted content as well as files.
+- [ ] Record E8 and the P1 save/reopen checks.
 
-- [ ] Complete the working flow: submit Arabic/English content → inspect extracted text → open a source passage or original PDF page.
+## Completion Record
 
-**Next:** [Stage 04 — Search and previous checks](04-search-and-fact-checks.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Submit content → inspect extraction → open original passage/page → reopen saved work.
+
+**Next:** [Stage 04 — Search and Previous Checks](04-search-and-fact-checks.md)

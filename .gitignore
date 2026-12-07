@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / web build
+node_modules/
+apps/web/dist/
+
+# data/fixtures (validation samples) are committed. data/raw (source datasets) is NOT: licence terms
+# (CC BY-NC, SemEval shared-task terms) — obtain the datasets from their sources, see data/README.md.
+data/raw/
+# The built database is too large for git (>100 MB): it is a GitHub Release asset (scripts/fetch_data.py).
+# Uploads are private investigation content and never committed.
+data/db/
+data/uploads/
+dist/
+
+# Local logs and secrets (the build logs of the first session are kept under logs/)
+*.log
+!logs/**/*.log
+.env
+.env.local

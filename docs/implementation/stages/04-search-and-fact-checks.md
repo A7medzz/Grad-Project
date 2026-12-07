@@ -1,71 +1,79 @@
 # Stage 04 — Bilingual Search and Previous Fact-Check Retrieval
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Choose for This Feature
+**Phase:** P2  
+**Status:** Planned  
+**Prerequisite:** Versioned intake and scoped passages from stage 03  
+**Capabilities:** F01, F04  
+**Evaluation:** E1, E2  
+**Decisions/checks:** DEC-05, DEC-06, DEC-15; SP2/SP3
 
-- [ ] Select a multilingual embedding model and check its license and execution requirements.
-- [ ] Set passage size/overlap, retrieval cutoffs, keyword/semantic fusion, and optional reranking.
-- [ ] Select permitted news, primary-document, and previous-check collections/connectors.
-- [ ] Define result metadata, contextual-match warnings, and quality/latency measurements.
+## Choose
+
+- [ ] Select an embedding revision after compatibility, quality, and resource checks.
+- [ ] Define passage size/overlap, candidate budgets, fusion, and optional reranking.
+- [ ] Select real core news/primary-document/historical-check collections.
+- [ ] Define result metadata, language/date filters, and unknown-date behavior.
 
 ## Build
 
-### 1. Select and test retrieval methods
+### 1. Comparable baselines
 
-- [ ] Build a development collection with relevance judgments in all four query/document language directions.
-- [ ] Include claims with no prior check and near-matches with different dates, quantities, entities, or negation.
-- [ ] Implement a keyword baseline and compare candidate multilingual embeddings under the same conditions.
-- [ ] Inspect Arabic tokenization/normalization rather than assuming default full-text search is adequate.
-- [ ] Save corpus/model/chunking settings with evaluation runs so retrieval changes can be compared.
+- [ ] Prepare project relevance judgments in all four language directions.
+- [ ] Include no-match and near-match cases with changed dates/entities/quantities/negation.
+- [ ] Implement an Arabic-aware lexical baseline and candidate multilingual dense retrieval.
+- [ ] Inspect tokenizer/normalization behavior instead of relying on default full-text settings.
+- [ ] Use a common corpus/split and log model, preprocessing, and chunk settings.
 
-### 2. Implement indexing and query execution
+### 2. Versioned indexing and retrieval
 
-- [ ] Add embedding/index jobs keyed by passage version and model revision.
-- [ ] Implement candidate retrieval and a documented keyword/semantic fusion approach.
-- [ ] Add reranking only if measured improvement justifies its cost.
-- [ ] Apply ownership/visibility constraints before returning candidates or constructing model context.
-- [ ] Add source, date, and language filters; define behavior when dates are unknown.
-- [ ] Preserve the query target when generating optional query variants.
+- [ ] Key index records/jobs by passage version and embedding/model revision.
+- [ ] Implement candidate retrieval and documented fusion.
+- [ ] Verify sparse-vector/tokenizer/index limits if using the sparse candidate.
+- [ ] Add reranking only when measured gains justify cost.
+- [ ] Apply access scope before candidate exposure and downstream model context.
+- [ ] Preserve source/date/language filters and query target in variants.
+- [ ] Record query, source coverage, candidate/rerank budgets, and result references.
 
-### 3. Integrate enabled source discovery
+### 3. Live discovery
 
-- [ ] Combine indexed collections and permitted live discovery under a common result contract.
-- [ ] Pass fetched live content through stage 03 before treating its passages as cited evidence.
-- [ ] Report connector failures, unavailable content, and coverage separately from empty relevant results.
-- [ ] Let disabled or failing social connectors return partial results without breaking core retrieval.
+- [ ] Combine indexed and permitted live material under a shared result contract.
+- [ ] Send newly fetched material through intake before citing it.
+- [ ] Distinguish empty relevant results from connector failure/partial access.
+- [ ] Keep core retrieval usable when social connectors are disabled or unavailable.
 
-### 4. Implement previous-check matching
+### 4. Historical checks
 
-- [ ] Import/connect only the selected, permitted historical-check resources.
-- [ ] Store each check's original claim, publisher, date, original assessment, URL, and available context.
-- [ ] Rank semantic matches and show entity/time/quantity/negation mismatches.
-- [ ] Keep any internal label normalization separate from the original publisher's wording.
-- [ ] Offer unmatched outcomes and further investigation instead of copying a historical verdict.
+- [ ] Preserve original claim, publisher, date, assessment wording, URL, and context.
+- [ ] Rank semantic candidates and compare time/entities/quantities/negation/modality.
+- [ ] Normalize equivalent expressions before declaring a mismatch; missing slots stay unknown.
+- [ ] Separate same-claim, related-different, and no-match outcomes.
+- [ ] Keep internal label mapping separate from original publisher wording.
+- [ ] Offer further investigation without copying a historical verdict.
 
-### 5. Build search screens
+### 5. UI and contracts
 
-- [ ] Add query/filter controls, ranked excerpts, original-language labels, and citation navigation.
-- [ ] Show previous checks in a distinct view with contextual differences.
-- [ ] Allow selection of material for investigation or coverage comparison.
-- [ ] Explain empty, partial, and unavailable results without claiming that no evidence exists anywhere.
-
-## Data and API Checklist
-
-- [ ] Store passage index metadata, search-run configuration, result references, and historical-check records.
-- [ ] Implement scoped search with filters and ranked cited results, for example `POST /search`.
-- [ ] Implement historical-check search with context differences, for example `POST /fact-checks/search`.
+- [ ] Implement scoped `POST /search` and `POST /fact-checks/search`.
+- [ ] Show ranked original-language excerpts, filters, citations, and coverage.
+- [ ] Show historical checks in a distinct view with contextual differences.
+- [ ] Allow users to select material for investigation or comparison.
+- [ ] Explain empty/partial/unavailable results within the declared scope.
 
 ## Check
 
-- [ ] Evaluate Arabic→Arabic, English→English, Arabic→English, and English→Arabic separately.
-- [ ] Report ranking metrics such as nDCG/MRR, recall at selected cutoffs, latency, and cost where applicable.
-- [ ] Test near-matches, no-match cases, stale versions, unknown dates, duplicates, and disabled connectors.
-- [ ] Confirm unauthorized material never reaches candidates, rerankers, generation context, or result counts.
-- [ ] Every displayed excerpt resolves to its source/version and, where applicable, PDF page.
-- [ ] A related previous check is not presented as an automatically applicable verdict.
-- [ ] Compare keyword, semantic, and combined retrieval on the same cases; record ranking quality and failure examples.
+- [ ] Measure AR→AR, EN→EN, AR→EN, and EN→AR separately.
+- [ ] Record ranking, recall, match-decision quality, memory, latency, and cost.
+- [ ] Test stale versions, unknown dates, duplicates, near-matches, and no matches.
+- [ ] Confirm unauthorized material cannot affect visible results, counts, rerankers, or answers.
+- [ ] Every excerpt resolves to the intended original version/location.
+- [ ] Compare lexical, dense, and combined retrieval on the same cases.
+- [ ] Keep final held-out examples separate from configuration selection.
 
-- [ ] Complete the working flow: search across languages → inspect cited results → compare a valid historical check and a misleading near-match → handle no match.
+## Completion Record
 
-**Next:** [Stage 05 — Claim investigation](05-claim-investigation.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Exit flow:** Cross-language search → cited result → valid prior match → misleading near-match → no-match.
+
+**Next:** [Stage 05 — Claim Investigation](05-claim-investigation.md). Stages [06](06-coverage-comparison.md) and [07](07-audience-reactions.md) can use the shared retrieval foundation independently.

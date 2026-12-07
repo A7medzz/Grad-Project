@@ -1,0 +1,50 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'.
+fact_checks: 122101 rows, 0 already embedded
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2143.13it/s]
+  fact_checks: 4096/122101  94/s  eta 20.9 min
+  fact_checks: 8192/122101  115/s  eta 16.5 min
+  fact_checks: 12288/122101  124/s  eta 14.7 min
+  fact_checks: 16384/122101  127/s  eta 13.8 min
+  fact_checks: 20480/122101  127/s  eta 13.4 min
+  fact_checks: 24576/122101  123/s  eta 13.2 min
+  fact_checks: 28672/122101  125/s  eta 12.4 min
+  fact_checks: 32768/122101  126/s  eta 11.8 min
+  fact_checks: 36864/122101  128/s  eta 11.1 min
+  fact_checks: 40960/122101  130/s  eta 10.4 min
+  fact_checks: 45056/122101  131/s  eta 9.8 min
+  fact_checks: 49152/122101  133/s  eta 9.2 min
+  fact_checks: 53248/122101  126/s  eta 9.1 min
+  fact_checks: 57344/122101  127/s  eta 8.5 min
+  fact_checks: 61440/122101  128/s  eta 7.9 min
+  fact_checks: 65536/122101  129/s  eta 7.3 min
+  fact_checks: 69632/122101  131/s  eta 6.7 min
+  fact_checks: 73728/122101  132/s  eta 6.1 min
+  fact_checks: 77824/122101  132/s  eta 5.6 min
+  fact_checks: 81920/122101  130/s  eta 5.1 min
+  fact_checks: 86016/122101  130/s  eta 4.6 min
+  fact_checks: 90112/122101  129/s  eta 4.1 min
+  fact_checks: 94208/122101  130/s  eta 3.6 min
+  fact_checks: 98304/122101  130/s  eta 3.0 min
+  fact_checks: 102400/122101  130/s  eta 2.5 min
+  fact_checks: 106496/122101  130/s  eta 2.0 min
+  fact_checks: 110592/122101  130/s  eta 1.5 min
+  fact_checks: 114688/122101  130/s  eta 1.0 min
+  fact_checks: 118784/122101  129/s  eta 0.4 min
+  fact_checks: 122101/122101  129/s  eta 0.0 min
+passages: 58103 rows, 0 already embedded
+  passages: 4096/58103  5/s  eta 182.0 min
+  passages: 8192/58103  8/s  eta 99.0 min
+  passages: 12288/58103  11/s  eta 69.2 min
+  passages: 16384/58103  13/s  eta 53.6 min
+  passages: 20480/58103  15/s  eta 42.9 min
+  passages: 24576/58103  16/s  eta 35.7 min
+  passages: 28672/58103  16/s  eta 30.7 min
+  passages: 32768/58103  18/s  eta 23.7 min
+  passages: 36864/58103  20/s  eta 18.1 min
+  passages: 40960/58103  21/s  eta 13.5 min
+  passages: 45056/58103  23/s  eta 9.7 min
+  passages: 49152/58103  24/s  eta 6.2 min
+  passages: 53248/58103  26/s  eta 3.2 min
+  passages: 57344/58103  27/s  eta 0.5 min
+  passages: 58103/58103  27/s  eta 0.0 min
+vectors done

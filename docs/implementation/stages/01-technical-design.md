@@ -1,59 +1,72 @@
-# Stage 01 — Application Design
+# Stage 01 — Technical Design
 
-[Master checklist](../README.md)
+[Master checklist](../README.md) · [Architecture](../../architecture/system-architecture.md) · [Implementation plan](../implementation-plan.md)
 
-## Design the Application
+**Phase:** P0  
+**Status:** In progress — design proposals exist; choices and feasibility checks remain  
+**Decisions:** DEC-02, DEC-03, DEC-04; later decisions at their needed-by points  
+**Feasibility:** SP1 first; SP2–SP5 alongside the relevant design work
 
-### 1. Select the stack and project structure
+## Design
 
-- [ ] Confirm the frontend, backend, database, private file storage, and background-job tools.
-- [ ] Define directories for the web application, API, worker, migrations, tests, and shared configuration.
-- [ ] Define how the web application calls the backend and how the worker uses the same services.
-- [ ] Choose one authentication/session approach; define investigation ownership and private-file access.
+### 1. Stack and service boundaries
 
-### 2. Design the initial database
+- [ ] Confirm frontend, backend, database, private storage, job, and session recommendations.
+- [ ] Use this project root for paths and local commands.
+- [ ] Define API, worker, frontend, domain, runtime-adapter, migration, and test directories.
+- [ ] Specify shared services and keep `core/` independent of application entry points.
+- [ ] Select maintained identity/session integration and initial owner permissions.
+- [ ] Record tested runtime/dependency compatibility and the actual local environment.
 
-- [ ] Define users/identity references, investigations, documents, document versions, passages, files, and jobs.
-- [ ] Define primary keys, relationships, ownership, timestamps, and processing states.
-- [ ] Specify the source metadata and page/location references required for citations.
-- [ ] Define how document updates and deletions affect passages and future derived results.
-- [ ] Reserve clear relationships for claims, evidence, and analysis runs; design their full tables when those features are built.
+### 2. Initial data model
 
-### 3. Define the first APIs and job contract
+- [ ] Define identity/session, investigation, note, source, document/version, file, page, passage, job/attempt, outbox, and event relationships.
+- [ ] Specify field types, primary/foreign keys, ownership, timestamps, and unique constraints.
+- [ ] Define optimistic revision checks and idempotency scope/payload behavior.
+- [ ] Preserve physical PDF page indices, optional printed labels, original spans, and normalized-offset mappings.
+- [ ] Define refresh/deletion effects and public-source versus private-submission scope.
+- [ ] Reserve analysis/input lineage contracts; add full feature tables when needed.
 
-- [ ] Define requests and responses for creating, listing, opening, and updating investigations.
-- [ ] Define text, URL, and PDF submission contracts and input limits.
-- [ ] Define document metadata, passage retrieval, and authorized original-file access.
-- [ ] Define job states, progress, errors, retry, and cancellation.
-- [ ] Define authorization errors, validation errors, pagination, and revision/concurrency handling.
+### 3. First API and job contracts
 
-### 4. Design the first screens
+- [ ] Specify request/response examples for investigation CRUD and notes.
+- [ ] Specify text/URL/PDF submission, version metadata, passages, and authorized originals.
+- [ ] Set text/file/page limits, supported layouts, fetch/parser timeouts, and partial-extraction behavior.
+- [ ] Define queued/running/succeeded/failed/cancelled and later human-paused states.
+- [ ] Separate execution failures from partial/insufficient/unavailable domain outcomes.
+- [ ] Define committed job dispatch, idempotent retry, cancellation, and progress replay.
+- [ ] Specify pagination, authorization errors, revision conflicts, and sanitized error envelopes.
 
-- [ ] Define the Arabic/English application layout and RTL behavior.
-- [ ] Sketch sign-in/access, investigation list, and investigation workspace.
-- [ ] Sketch text/URL/PDF submission, processing status, and document viewer.
-- [ ] Define source metadata and clickable page/passage references.
-- [ ] Include loading, empty, unsupported-input, failed-job, and access-denied states.
+### 4. First screens
 
-### 5. Define intake and replaceable integrations
+- [ ] Sketch access, investigation list, and workspace shell.
+- [ ] Sketch submission, progress/error states, and original/extracted document viewer.
+- [ ] Show source metadata and clickable physical page/passage references.
+- [ ] Use real Arabic/English content, mixed-direction citations, and keyboard navigation.
+- [ ] Include loading, empty, partial, unsupported, failed, and access-denied states.
 
-- [ ] Define the intake flow: validate → extract → preserve references → deduplicate → prepare passages.
-- [ ] Select sample Arabic/English material and text-based PDFs that may be used for development.
-- [ ] Identify the first permitted article/source access route; do not assume every URL is fetchable.
-- [ ] Define connector inputs, outputs, source restrictions, and failure handling.
-- [ ] Define model-adapter inputs and outputs without selecting every model now.
-- [ ] Keep uploaded content private and decide whether any initial external service may receive it.
+### 5. Replaceable integrations and feasibility
 
-Reaction-source checks can run alongside the core build. Unavailable social search must not block application setup or document intake.
+- [ ] Define source discovery/fetch/context capabilities, restrictions, quotas, and errors.
+- [ ] Define separate generation, embedding, reranking, and classification interfaces.
+- [ ] Specify a shared model-heavy resource policy for workers and chat.
+- [ ] Choose a small permitted text/URL/PDF fixture set.
+- [ ] Run SP1 and record actual hardware/container startup results.
+- [ ] Begin SP2/SP3/SP4 where access permits; document SP5's topology requirements.
+- [ ] Decide processing/retention conditions before real private data is stored or sent externally.
 
-## Check the Design Is Usable
+## Check
 
-- [ ] The initial tables, endpoints, and screens are specific enough to implement the first workflow.
-- [ ] Document ownership and access checks are defined across API, files, and jobs.
-- [ ] Every extracted passage can retain its source and location for later citations.
-- [ ] Input errors and job failures have defined UI/API outcomes.
-- [ ] Application foundation work can begin without waiting for later model, reaction-source, or hosting choices.
+- [ ] Initial tables, payloads, screens, and errors are specific enough for P1.
+- [ ] A citation can resolve to an exact original version/location.
+- [ ] Ownership and revisions are enforceable across API, worker, and files.
+- [ ] Foundation work can start without a final social provider, generator, or hosting purchase.
+- [ ] Trace create investigation → submit → process → inspect → reopen across the design.
 
-- [ ] Trace the first workflow through the planned tables, APIs, and screens: create investigation → submit text/URL/PDF → process → inspect extracted text and source/page references.
+## Completion Record
 
-**Next:** [Stage 02 — Application foundation](02-application-foundation.md)
+**Owner/reviewer:** Unassigned  
+**Evidence:** Not recorded  
+**Remaining blockers:** Record selected DEC entries and SP1 results before completing this stage.
+
+**Next:** [Stage 02 — Application Foundation](02-application-foundation.md)
