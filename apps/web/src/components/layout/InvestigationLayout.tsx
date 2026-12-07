@@ -9,6 +9,7 @@ import { Icon } from '../ui/Icon'
 const TABS = [
   { path: 'documents', key: 'tabs.documents', feature: 'F02' },
   { path: 'search', key: 'tabs.search', feature: 'F01' },
+  { path: 'claims', key: 'tabs.claims', feature: 'F03' },
   { path: 'prior-checks', key: 'tabs.priorChecks', feature: 'F04' },
 ] as const
 

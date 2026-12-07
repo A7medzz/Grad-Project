@@ -64,6 +64,52 @@ CREATE TABLE IF NOT EXISTS attached (
 -- Vectors for content added after the bulk dataset load (private uploads).
 CREATE TABLE IF NOT EXISTS extra_vectors (kind TEXT NOT NULL, rid INTEGER NOT NULL, vec BLOB NOT NULL, PRIMARY KEY (kind, rid));
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- F03: one summary/extraction run per request for an exact document version. Execution state and
+-- domain outcome are separate; method/model/prompt revision are recorded for every run.
+CREATE TABLE IF NOT EXISTS summary_runs (
+  id TEXT PRIMARY KEY,
+  investigation_id TEXT NOT NULL REFERENCES investigations(id) ON DELETE CASCADE,
+  version_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  state TEXT NOT NULL CHECK (state IN ('queued','running','succeeded','failed','cancelled')),
+  progress INTEGER NOT NULL DEFAULT 0, outcome TEXT, message_key TEXT,
+  method TEXT NOT NULL, model TEXT, prompt_version TEXT NOT NULL,
+  summary_json TEXT, stats_json TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS summary_runs_inv ON summary_runs(investigation_id, version_id);
+-- A claim is either proposed by a run (tied to an exact source span) or entered directly. Its text, slots
+-- and status live in append-only revisions; claims.revision is the optimistic-lock counter.
+CREATE TABLE IF NOT EXISTS claims (
+  id TEXT PRIMARY KEY,
+  investigation_id TEXT NOT NULL REFERENCES investigations(id) ON DELETE CASCADE,
+  origin TEXT NOT NULL CHECK (origin IN ('extracted','direct')),
+  run_id TEXT REFERENCES summary_runs(id) ON DELETE SET NULL,
+  version_id TEXT REFERENCES documents(id) ON DELETE CASCADE,
+  passage_id TEXT, page INTEGER, span_start INTEGER, span_end INTEGER, source_quote TEXT,
+  kind TEXT NOT NULL CHECK (kind IN ('factual','opinion','unverifiable')),
+  grounding_json TEXT NOT NULL DEFAULT '{}',
+  revision INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS claims_inv ON claims(investigation_id);
+CREATE TABLE IF NOT EXISTS claim_revisions (
+  claim_id TEXT NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
+  revision INTEGER NOT NULL,
+  text TEXT NOT NULL, language TEXT NOT NULL, slots_json TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('proposed','selected','rejected')),
+  author TEXT NOT NULL CHECK (author IN ('ai','user')),
+  change TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+  PRIMARY KEY (claim_id, revision)
+);
+-- F04: previous-check retrieval saved against the claim content it was run for (input_hash), so a later
+-- edit makes it visibly stale instead of silently re-labelled.
+CREATE TABLE IF NOT EXISTS fact_check_runs (
+  id TEXT PRIMARY KEY,
+  claim_id TEXT NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
+  claim_revision INTEGER NOT NULL, input_hash TEXT NOT NULL,
+  outcome TEXT NOT NULL CHECK (outcome IN ('same_claim_found','related_only','no_match')),
+  results_json TEXT NOT NULL, config_json TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS fact_check_runs_claim ON fact_check_runs(claim_id, created_at);
 """
 
 _local = threading.local()

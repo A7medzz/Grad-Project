@@ -2,8 +2,8 @@
 // the FastAPI backend and the dataset database; without it, the in-browser mock is used.
 import { ApiError, mockApi } from './mock/server'
 import type {
-  ContextSlots, DatabaseStats, DocumentVersion, FactCheckMatch, Investigation, Job, Passage,
-  SearchFilters, SearchResponse, SubmitInput,
+  Claim, ClaimPatch, ClaimRevision, ContextSlots, DatabaseStats, DocumentVersion, FactCheckMatch, GeneratorStatus,
+  Investigation, Job, Passage, PriorCheckRun, SearchFilters, SearchResponse, SlotOverrides, SubmitInput, SummaryRun,
 } from './types'
 
 export { ApiError }
@@ -62,6 +62,22 @@ const httpApi: typeof mockApi = {
   extractSlots: (text: string): ContextSlots => mockApi.extractSlots(text),
   searchFactChecks: (claim, slots) => http<FactCheckMatch[]>('POST', '/fact-checks/search', { claim, slots }),
   stats: () => http<DatabaseStats>('GET', '/stats'),
+  // Server-detected slots (gazetteer, scaled numbers) and override-only matching.
+  detectSlots: (text: string) => http<ContextSlots>('POST', '/slots', { text }),
+  searchFactChecksWithOverrides: (claim: string, overrides: SlotOverrides) =>
+    http<FactCheckMatch[]>('POST', '/fact-checks/search', { claim, overrides }),
+  // F03
+  generatorStatus: () => http<GeneratorStatus>('GET', '/generator'),
+  startSummaryRun: (id: string, versionId: string) => http<SummaryRun>('POST', `/investigations/${id}/documents/${versionId}/summary-runs`),
+  listSummaryRuns: (id: string, versionId?: string) => http<SummaryRun[]>('GET', `/investigations/${id}/summary-runs${q({ versionId })}`),
+  cancelSummaryRun: (id: string, runId: string) => http<SummaryRun>('POST', `/investigations/${id}/summary-runs/${runId}/cancel`),
+  listClaims: (id: string) => http<Claim[]>('GET', `/investigations/${id}/claims`),
+  createClaim: (id: string, text: string, note?: string) => http<Claim>('POST', `/investigations/${id}/claims`, { text, note: note ?? '' }),
+  updateClaim: (id: string, claimId: string, patch: ClaimPatch) => http<Claim>('PATCH', `/investigations/${id}/claims/${claimId}`, patch),
+  listClaimRevisions: (id: string, claimId: string) => http<ClaimRevision[]>('GET', `/investigations/${id}/claims/${claimId}/revisions`),
+  runPriorChecks: (id: string, claimId: string, revision: number) =>
+    http<PriorCheckRun>('POST', `/investigations/${id}/claims/${claimId}/prior-check-runs`, { revision }),
+  listPriorCheckRuns: (id: string, claimId: string) => http<PriorCheckRun[]>('GET', `/investigations/${id}/claims/${claimId}/prior-check-runs`),
 }
 
 export const api = API_BASE ? httpApi : mockApi

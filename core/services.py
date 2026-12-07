@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from . import intake, store
-from .nlp import compare_slots, extract_slots, match_kind, tokenize
+from .nlp import compare_slots, extract_slots, match_kind, tokenize, verdict_label
 from .retrieval import STOPWORDS, VEC_DIR, DenseIndex, embed, fts_query, rrf
 
 # Fact-check gate, calibrated on SemEval dev + AraFacts (eval report, 305 correct / 3,955 wrong candidates):
@@ -196,9 +196,23 @@ def search_passages(conn, investigation_id: str, query: str, filters: dict, k: i
     return {"results": results, "partial": bool(failed), "failedConnectors": failed}
 
 
+def merge_slots(claim: str, overrides: dict | None) -> dict:
+    """Server-side slots for the claim, with the user's edits applied on top. An edited entity replaces the
+    detected entity list (it is resolved through the gazetteer at comparison time)."""
+    ours = extract_slots(claim)
+    for k, v in (overrides or {}).items():
+        if k in ours and v is not None or k in ("date", "quantity", "entity"):
+            ours[k] = v
+    if overrides and "entity" in overrides and "entities" not in overrides:
+        ours["entities"] = None
+    if overrides and "quantity" in overrides and "quantities" not in overrides:
+        ours["quantities"] = [overrides["quantity"]] if overrides["quantity"] else []
+    return ours
+
+
 def search_fact_checks(conn, claim: str, slots: dict | None, k: int = 10) -> list[dict]:
     ENGINE.refresh(conn)
-    ours = slots or extract_slots(claim)
+    ours = merge_slots(claim, slots)
     q = fts_query(claim)
     lexical = [r[0] for r in conn.execute(
         "SELECT rowid FROM fact_checks_fts WHERE fact_checks_fts MATCH ? ORDER BY bm25(fact_checks_fts, 1.0, 0.8) LIMIT 100", (q,)).fetchall()] if q else []
@@ -236,8 +250,9 @@ def search_fact_checks(conn, claim: str, slots: dict | None, k: int = 10) -> lis
         out.append({
             "factCheck": {"id": r["id"], "claim": r["claim"], "claimEn": r["claim_en"], "language": r["language"], "publisher": r["publisher"] or "",
                           "publishedAt": r["published_at"], "claimDate": r["claim_date"], "verdictOriginal": r["verdict_original"] or "",
+                          "verdictLabel": verdict_label(r["verdict_original"]),
                           "url": r["url"] or "", "dataset": r["dataset"], "slots": theirs},
-            "kind": match_kind(comparison, cos.get(rid)), "comparison": comparison,
+            "kind": match_kind(comparison, cos.get(rid), shared / max(1, len(qterms))), "comparison": comparison,
             "similarity": round(cos[rid], 3) if rid in cos else None,
         })
         if len(out) >= k:

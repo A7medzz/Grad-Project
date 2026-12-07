@@ -1,4 +1,4 @@
-"""Backend behaviour tests (F02 intake, F01 search, F04 previous checks) on a temporary database.
+"""Backend behaviour tests (F02 intake, F01 search, F03 summaries/claims, F04 previous checks) on a temporary database.
 
     python -I -m unittest discover -s tests -v        (from the Project folder)
 
@@ -21,6 +21,7 @@ TMP = Path(tempfile.mkdtemp(prefix="platform-test-"))
 os.environ["PLATFORM_DB"] = str(TMP / "test.sqlite")
 os.environ["PLATFORM_UPLOADS"] = str(TMP / "uploads")
 os.environ["PLATFORM_VECTORS"] = str(TMP / "vectors")  # empty → keyword-only
+os.environ["PLATFORM_LLM"] = "off"  # generator is stubbed per test; quality is measured by eval/run_claims_eval.py
 sys.path.insert(0, str(ROOT))
 
 import httpx  # noqa: E402
@@ -28,7 +29,7 @@ import pymupdf  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from apps.api.main import app  # noqa: E402
-from core import intake, services, store  # noqa: E402
+from core import claims, intake, llm, nlp, services, store  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("load_datasets", ROOT / "scripts" / "load_datasets.py")
 loader_mod = importlib.util.module_from_spec(spec)
@@ -238,6 +239,169 @@ class Api(unittest.TestCase):
         self.assertNotIn("fc:other", kinds)
         none = self.client.post("/fact-checks/search", json={"claim": "Mars colony opens a public library"}).json()
         self.assertEqual(none, [])
+
+    # ------------------------------------------------------------ F04 normalisation and labels
+    def test_slot_normalisation_before_mismatch(self):
+        cmp = lambda a, b: {c["slot"]: c["status"] for c in nlp.compare_slots(nlp.extract_slots(a), nlp.extract_slots(b))}
+        self.assertEqual(cmp("1.5 million people fled", "فر 1,500,000 شخص")["quantity"], "match")
+        self.assertEqual(cmp("قصف في غزة", "Strikes in Palestine")["entity"], "match")        # city → country, AR ↔ EN
+        self.assertEqual(cmp("Floods in Egypt", "فيضانات في السودان")["entity"], "differs")
+        self.assertEqual(cmp("Prices rose", "Prices may rise")["modality"], "differs")
+        self.assertEqual(cmp("الوزارة قالت إن الأسعار ارتفعت", "الأسعار ارتفعت")["modality"], "match")  # attribution ≠ hedging
+        self.assertEqual(nlp.extract_slots("قد أعلنت الوزارة القرار")["modality"], "reported")      # قد + perfect = certainty
+        self.assertEqual(nlp.extract_slots("قد يرتفع السعر")["modality"], "hedged")
+        self.assertEqual(cmp("Price rise", "Electricity tariffs")["entity"], "unknown")            # missing ≠ contradiction
+
+    def test_verdict_label_is_separate_from_original_wording(self):
+        res = self.client.post("/fact-checks/search", json={"claim": "رفعت وزارة البترول أسعار البنزين بنسبة 25٪ في ديسمبر 2026"}).json()
+        old = next(m for m in res if m["factCheck"]["id"] == "fc:old")
+        self.assertEqual((old["factCheck"]["verdictOriginal"], old["factCheck"]["verdictLabel"]), ("مضلل", "misleading"))
+        self.assertEqual(nlp.verdict_label("Conflicting Evidence/Cherrypicking"), "mixed")
+        self.assertEqual(nlp.verdict_label("صحيح جزئياً"), "mixed")
+        self.assertEqual(nlp.verdict_label("فيديو دعائي"), "other")  # unmapped wording is never guessed
+        self.assertIsNone(nlp.verdict_label(None))
+
+    def test_overrides_change_the_comparison(self):
+        claim = "وزارة البترول ترفع أسعار البنزين بنسبة 25٪ في ديسمبر 2026"
+        res = self.client.post("/fact-checks/search", json={"claim": claim, "overrides": {"quantity": "15 %", "date": "2024-03"}}).json()
+        kinds = {m["factCheck"]["id"]: m["kind"] for m in res}
+        self.assertEqual(kinds.get("fc:old"), "same_claim")
+        self.assertEqual(kinds.get("fc:same"), "related_different")
+        slots = self.client.post("/slots", json={"text": "الحكومة المصرية: 2٫5 مليون"}).json()
+        self.assertEqual((slots["entity"], slots["quantity"]), ("Egypt", "2500000"))
+
+    def test_one_shared_number_is_not_the_same_claim(self):
+        # Regression: an unrelated archive claim sharing "48" was "same claim" at cosine 0.01.
+        cmp = nlp.compare_slots(nlp.extract_slots("ستُحذف لعبة ببجي بعد 48 ساعة"), nlp.extract_slots("ناسا: اصطدام كويكب بالأرض خلال 48 ساعة"))
+        self.assertEqual(nlp.match_kind(cmp, similarity=0.12), "related_different")
+        self.assertEqual(nlp.match_kind(cmp, similarity=None, overlap=0.2), "related_different")
+        self.assertEqual(nlp.match_kind(cmp, similarity=0.84), "same_claim")
+        self.assertEqual(claims.added_words("ستُحذف اللعبة غداً", "قالت إن اللعبة ستُحذف"), ["غداً"])  # diacritics don't split words
+
+    # ------------------------------------------------------------ F03 grounding
+    def test_locate_and_validate_ground_model_output(self):
+        passage = "أعلنت وزارة البترول رفع أسعار البنزين بنسبة 25٪ اعتباراً من ديسمبر 2026. وأوضح البيان أن القرار لا يشمل السولار."
+        self.assertEqual(claims.locate("وأوضح البيان أن القرار لا يشمل السولار.", passage)[2], "exact")
+        s, e, how = claims.locate("ووضح البيان ان القرار لا يشمل السولار", passage)       # misquoted by the model
+        self.assertEqual(how, "fuzzy"); self.assertTrue(passage[s:e].startswith("وأوضح"))
+        self.assertIsNone(claims.locate("الرئيس يزور باريس غداً", passage))
+        chunk = [{"id": "v#p1", "page": 2, "paragraph": 1, "charStart": 100, "text": passage, "ref": "P1"}]
+        raw = {"summary": [{"text": "الوزارة رفعت البنزين 25٪", "passages": ["/P1"]}, {"text": "زيادة 40٪", "passages": ["P1"]},
+                           {"text": "بلا مصدر", "passages": ["P9"]}],
+               "claims": [{"passage": "P1", "quote": "أعلنت وزارة البترول رفع أسعار البنزين بنسبة 25٪ اعتباراً من ديسمبر 2026.",
+                           "claim": "وزارة البترول رفعت أسعار البنزين 30٪", "kind": "factual"},          # invented number
+                          {"passage": "P1", "quote": "وأوضح البيان أن القرار لا يشمل السولار.", "claim": "القرار لا يشمل الغاز", "kind": "factual"},
+                          {"passage": "P1", "quote": "كلام غير موجود في النص إطلاقاً", "claim": "x", "kind": "factual"}]}
+        st, cl, counts = claims.validate(raw, chunk)
+        self.assertEqual(len(st), 2); self.assertEqual(counts["statementsDropped"], 1)
+        self.assertEqual(st[1]["numbersNotInSource"], ["40"]); self.assertEqual(st[0]["citations"][0]["page"], 2)
+        self.assertEqual(len(cl), 2); self.assertEqual(counts["claimsDropped"], 1)
+        self.assertTrue(cl[0]["grounding"]["rewriteRejected"]); self.assertEqual(cl[0]["text"], cl[0]["quote"])
+        self.assertIn("الغاز", cl[1]["grounding"]["addedTerms"])                                   # flagged for the reviewer
+
+    def wait_run(self, inv, run, timeout=20):
+        end = time.time() + timeout
+        while time.time() < end:
+            r = self.client.get(f"/investigations/{inv}/summary-runs/{run['id']}").json()
+            if r["state"] not in ("queued", "running"):
+                return r
+            time.sleep(0.1)
+        self.fail("run did not finish")
+
+    def test_extraction_run_with_stub_generator_spans_and_rerun(self):
+        inv = self.client.post("/investigations", json={"title": "F03"}).json()["id"]
+        job = self.submit(inv, kind="text", text=AR_DOC, title="بيان الوزارة")
+        doc = next(d for d in self.client.get(f"/investigations/{inv}/documents").json() if d["id"] == job["documentId"])
+        real_status, real_gen = llm.status, llm.generate_structured
+        llm.status = lambda max_age=30: {"backend": "stub", "model": "stub-model", "available": True, "reason": "ok"}
+        llm.generate_structured = lambda system, user, schema, max_tokens=1500: ({
+            "summary": [{"text": "أعلنت الوزارة رفع البنزين 25٪ مع استثناء السولار.", "passages": ["P1", "P2"]}],
+            "claims": [{"passage": "P1", "quote": "أعلنت وزارة البترول رفع أسعار البنزين بنسبة 25٪ اعتباراً من ديسمبر 2026.",
+                        "claim": "وزارة البترول رفعت أسعار البنزين بنسبة 25٪ اعتباراً من ديسمبر 2026", "kind": "factual"}]},
+            {"model": "stub-model", "outputTokens": 10, "latencyMs": 1})
+        try:
+            run = self.client.post(f"/investigations/{inv}/documents/{doc['id']}/summary-runs")
+            self.assertEqual(run.status_code, 202)
+            done = self.wait_run(inv, run.json())
+            again = self.wait_run(inv, self.client.post(f"/investigations/{inv}/documents/{doc['id']}/summary-runs").json())
+        finally:
+            llm.status, llm.generate_structured = real_status, real_gen
+        self.assertEqual((done["state"], done["outcome"], done["method"], done["model"]), ("succeeded", "ok", "llm", "stub-model"))
+        self.assertEqual(len(done["summary"][0]["citations"]), 2)
+        cl = self.client.get(f"/investigations/{inv}/claims").json()
+        self.assertEqual(len(cl), 1)
+        c = cl[0]
+        self.assertEqual((c["origin"], c["status"], c["lastAuthor"]), ("extracted", "proposed", "ai"))
+        self.assertEqual(doc["originalText"][c["source"]["charStart"]:c["source"]["charEnd"]], c["source"]["quote"])  # exact span
+        self.assertEqual(c["slots"]["quantity"], "25 %")
+        self.assertEqual((again["stats"]["claimsProposed"], again["stats"]["claimsDuplicate"]), (0, 1))  # rerun adds nothing, overwrites nothing
+        # Another investigation cannot read or run against this document or claim.
+        self.assertEqual(self.client.post(f"/investigations/{self.other['id']}/documents/{doc['id']}/summary-runs").status_code, 404)
+        self.assertEqual(self.client.get(f"/investigations/{self.other['id']}/claims/{c['id']}").status_code, 404)
+
+    def test_extractive_baseline_without_model(self):
+        inv = self.client.post("/investigations", json={"title": "F03 baseline"}).json()["id"]
+        text = ("The petroleum ministry said gasoline prices will rise by 25 percent in December 2026.\n"
+                "Diesel used for public transport is exempt from the decision.\nWe think this is the worst possible time for it.")
+        job = self.submit(inv, kind="text", text=text)
+        run = self.wait_run(inv, self.client.post(f"/investigations/{inv}/documents/{job['documentId']}/summary-runs").json())
+        self.assertEqual((run["state"], run["method"], run["model"]), ("succeeded", "extractive", None))
+        self.assertTrue(run["summary"])
+        cl = self.client.get(f"/investigations/{inv}/claims").json()
+        self.assertTrue(any("25 percent" in c["text"] for c in cl))
+        for c in cl:
+            self.assertEqual(c["grounding"]["quoteMatch"], "exact")
+
+    def test_direct_claim_revisions_conflicts_and_stale_prior_checks(self):
+        inv = self.client.post("/investigations", json={"title": "F03 direct"}).json()["id"]
+        r = self.client.post(f"/investigations/{inv}/claims", json={"text": "وزارة البترول ترفع أسعار البنزين بنسبة 25٪ في ديسمبر 2026"})
+        self.assertEqual(r.status_code, 201)
+        c = r.json()
+        self.assertEqual((c["origin"], c["status"], c["revision"], c["source"]), ("direct", "selected", 1, None))
+        self.assertEqual(self.client.post(f"/investigations/{inv}/claims", json={"text": "   "}).status_code, 422)
+
+        run = self.client.post(f"/investigations/{inv}/claims/{c['id']}/prior-check-runs", json={"revision": 1}).json()
+        self.assertEqual(run["outcome"], "same_claim_found")
+        self.assertFalse(run["stale"])
+        self.assertEqual(next(m for m in run["matches"] if m["factCheck"]["id"] == "fc:same")["factCheck"]["verdictOriginal"], "صحيح")
+
+        # Status change → new revision, prior-check result still valid (meaning unchanged).
+        c2 = self.client.patch(f"/investigations/{inv}/claims/{c['id']}", json={"revision": 1, "status": "rejected"}).json()
+        self.assertEqual((c2["revision"], c2["status"], c2["priorChecks"]["stale"]), (2, "rejected", False))
+        # Stale revision → 409; nothing is overwritten.
+        late = self.client.patch(f"/investigations/{inv}/claims/{c['id']}", json={"revision": 1, "text": "x"})
+        self.assertEqual((late.status_code, late.json()["code"]), (409, "revision_conflict"))
+        # Text edit → slots re-detected, saved prior-check run becomes stale.
+        c3 = self.client.patch(f"/investigations/{inv}/claims/{c['id']}",
+                               json={"revision": 2, "text": "وزارة البترول ترفع أسعار البنزين بنسبة 15٪ في مارس 2024", "note": "corrected"}).json()
+        self.assertEqual((c3["revision"], c3["slots"]["quantity"], c3["priorChecks"]["stale"]), (3, "15 %", True))
+        # Slot edit only.
+        c4 = self.client.patch(f"/investigations/{inv}/claims/{c['id']}", json={"revision": 3, "slots": {"entity": "مصر"}}).json()
+        self.assertEqual(c4["slots"]["entities"], ["مصر"])
+        revs = self.client.get(f"/investigations/{inv}/claims/{c['id']}/revisions").json()
+        self.assertEqual([r["change"] for r in revs], ["slots", "text", "status:rejected", "created"])
+        self.assertEqual(revs[1]["note"], "corrected")
+        self.assertEqual(revs[3]["text"], "وزارة البترول ترفع أسعار البنزين بنسبة 25٪ في ديسمبر 2026")  # history kept verbatim
+        # Running against an old revision is refused; the saved history keeps both runs.
+        self.assertEqual(self.client.post(f"/investigations/{inv}/claims/{c['id']}/prior-check-runs", json={"revision": 3}).status_code, 409)
+        fresh = self.client.post(f"/investigations/{inv}/claims/{c['id']}/prior-check-runs", json={"revision": 4}).json()
+        self.assertFalse(fresh["stale"])
+        runs = self.client.get(f"/investigations/{inv}/claims/{c['id']}/prior-check-runs").json()
+        self.assertEqual([x["stale"] for x in runs], [False, True])
+
+    def test_no_match_outcome_is_explicit(self):
+        inv = self.client.post("/investigations", json={"title": "F04 none"}).json()["id"]
+        c = self.client.post(f"/investigations/{inv}/claims", json={"text": "Mars colony opens a public library"}).json()
+        run = self.client.post(f"/investigations/{inv}/claims/{c['id']}/prior-check-runs", json={"revision": 1}).json()
+        self.assertEqual((run["outcome"], run["matches"]), ("no_match", []))
+
+    def test_deleting_investigation_removes_claims(self):
+        inv = self.client.post("/investigations", json={"title": "tmp"}).json()["id"]
+        c = self.client.post(f"/investigations/{inv}/claims", json={"text": "Something 123"}).json()
+        self.client.delete(f"/investigations/{inv}")
+        conn = store.connect()
+        self.assertIsNone(conn.execute("SELECT 1 FROM claims WHERE id = ?", (c["id"],)).fetchone())
+        self.assertIsNone(conn.execute("SELECT 1 FROM claim_revisions WHERE claim_id = ?", (c["id"],)).fetchone())
 
 
 if __name__ == "__main__":

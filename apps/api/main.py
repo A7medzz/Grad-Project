@@ -1,4 +1,4 @@
-"""FastAPI app for the investigation workspace (F01 search, F02 intake, F04 previous checks).
+"""FastAPI app for the investigation workspace (F01 search, F02 intake, F03 summaries/claims, F04 previous checks).
 
 Run from the Project folder:
     python -m uvicorn apps.api.main:app --port 8000
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core import intake, services, store  # noqa: E402
+from core import claims, intake, llm, services, store  # noqa: E402
 from core.retrieval import encoder  # noqa: E402
 
 
@@ -49,13 +49,20 @@ app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials
 
 
 @app.exception_handler(services.NotFound)
+@app.exception_handler(claims.NotFound)
 async def _not_found(_, __):
     return JSONResponse({"code": "not_found"}, status_code=404)
 
 
 @app.exception_handler(services.Conflict)
+@app.exception_handler(claims.Conflict)
 async def _conflict(_, __):
     return JSONResponse({"code": "revision_conflict"}, status_code=409)
+
+
+@app.exception_handler(claims.Invalid)
+async def _invalid_claim(_, exc):
+    return JSONResponse({"code": str(exc)}, status_code=422)
 
 
 @app.exception_handler(RequestValidationError)
@@ -106,9 +113,42 @@ class Slots(BaseModel):
     modality: Literal["asserted", "hedged", "reported"] = "asserted"
 
 
+class SlotOverrides(BaseModel):
+    """Only the slots the user changed; everything else is detected on the server."""
+    date: str | None = None
+    quantity: str | None = None
+    entity: str | None = None
+    negation: bool | None = None
+    modality: Literal["asserted", "hedged", "reported"] | None = None
+
+
 class FactCheckBody(BaseModel):
     claim: str = Field(min_length=1, max_length=2000)
-    slots: Slots | None = None
+    slots: Slots | None = None          # legacy: full slot set from the client preview
+    overrides: SlotOverrides | None = None
+
+
+class SlotsBody(BaseModel):
+    text: str = Field(max_length=2000)
+
+
+class ClaimCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    slots: SlotOverrides | None = None
+    note: str = Field(default="", max_length=2000)
+
+
+class ClaimPatch(BaseModel):
+    revision: int
+    text: str | None = Field(default=None, max_length=2000)
+    slots: SlotOverrides | None = None
+    status: Literal["proposed", "selected", "rejected"] | None = None
+    kind: Literal["factual", "opinion", "unverifiable"] | None = None
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class RevisionBody(BaseModel):
+    revision: int
 
 
 class ToggleBody(BaseModel):
@@ -235,4 +275,76 @@ def toggle_evidence(inv_id: str, body: ToggleBody):
 
 @app.post("/fact-checks/search")
 def search_fact_checks(body: FactCheckBody):
-    return services.search_fact_checks(store.db(), body.claim, body.slots.model_dump() if body.slots else None)
+    slots = body.overrides.model_dump(exclude_unset=True) if body.overrides else body.slots.model_dump() if body.slots else None
+    return services.search_fact_checks(store.db(), body.claim, slots)
+
+
+@app.post("/slots")
+def detect_slots(body: SlotsBody):
+    """Context slots exactly as the server detects them (gazetteer, scaled numbers, modality)."""
+    from core.nlp import extract_slots
+    return extract_slots(body.text)
+
+
+# ------------------------------------------------------------------ F03 summaries and claims
+@app.get("/generator")
+def generator_status():
+    return llm.status()
+
+
+@app.post("/investigations/{inv_id}/documents/{version_id}/summary-runs", status_code=202)
+def start_summary_run(inv_id: str, version_id: str):
+    return claims.start_run(store.db(), inv_id, version_id)
+
+
+@app.get("/investigations/{inv_id}/summary-runs")
+def list_summary_runs(inv_id: str, versionId: str | None = None):
+    return claims.list_runs(store.db(), inv_id, versionId)
+
+
+@app.get("/investigations/{inv_id}/summary-runs/{run_id}")
+def get_summary_run(inv_id: str, run_id: str):
+    return claims.get_run(store.db(), run_id, inv_id)
+
+
+@app.post("/investigations/{inv_id}/summary-runs/{run_id}/cancel")
+def cancel_summary_run(inv_id: str, run_id: str):
+    return claims.cancel_run(store.db(), run_id, inv_id)
+
+
+@app.get("/investigations/{inv_id}/claims")
+def list_claims(inv_id: str):
+    return claims.list_claims(store.db(), inv_id)
+
+
+@app.post("/investigations/{inv_id}/claims", status_code=201)
+def create_claim(inv_id: str, body: ClaimCreate):
+    return claims.create_claim(store.db(), inv_id, body.text, body.slots.model_dump(exclude_unset=True) if body.slots else None, body.note)
+
+
+@app.get("/investigations/{inv_id}/claims/{claim_id}")
+def get_claim(inv_id: str, claim_id: str):
+    return claims.get_claim(store.db(), claim_id, inv_id)
+
+
+@app.patch("/investigations/{inv_id}/claims/{claim_id}")
+def patch_claim(inv_id: str, claim_id: str, body: ClaimPatch):
+    patch = body.model_dump(exclude_unset=True)
+    if body.slots is not None:
+        patch["slots"] = body.slots.model_dump(exclude_unset=True)
+    return claims.update_claim(store.db(), claim_id, inv_id, patch)
+
+
+@app.get("/investigations/{inv_id}/claims/{claim_id}/revisions")
+def claim_revisions(inv_id: str, claim_id: str):
+    return claims.list_revisions(store.db(), claim_id, inv_id)
+
+
+@app.post("/investigations/{inv_id}/claims/{claim_id}/prior-check-runs", status_code=201)
+def run_prior_checks(inv_id: str, claim_id: str, body: RevisionBody):
+    return claims.run_prior_checks(store.db(), claim_id, inv_id, body.revision, services.search_fact_checks)
+
+
+@app.get("/investigations/{inv_id}/claims/{claim_id}/prior-check-runs")
+def list_prior_check_runs(inv_id: str, claim_id: str):
+    return claims.list_prior_check_runs(store.db(), claim_id, inv_id)

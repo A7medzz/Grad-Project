@@ -5,6 +5,7 @@ import { API_BASE, usingMock } from './api/client'
 import { useInvestigations, useStats } from './api/hooks'
 import { InvestigationLayout } from './components/layout/InvestigationLayout'
 import { Sidebar } from './components/layout/Sidebar'
+import { ClaimsPage } from './features/claims/ClaimsPage'
 import { PriorChecksPage } from './features/factchecks/PriorChecksPage'
 import { DocumentsPage } from './features/intake/DocumentsPage'
 import { SearchPage } from './features/search/SearchPage'
@@ -43,6 +44,7 @@ export default function App() {
             <Route index element={<Navigate to="documents" replace />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="search" element={<SearchPage />} />
+            <Route path="claims" element={<ClaimsPage />} />
             <Route path="prior-checks" element={<PriorChecksPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

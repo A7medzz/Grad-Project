@@ -1,4 +1,4 @@
-// Shapes follow docs/architecture (Stage 01–04 contracts) and match apps/api/main.py.
+// Shapes follow docs/architecture (Stage 01–05 contracts) and match apps/api/main.py.
 
 export type Lang = 'ar' | 'en' | 'mixed' | 'unknown'
 export type SourceRole = 'claim_source' | 'candidate_evidence' | 'previous_check' | 'reaction'
@@ -98,9 +98,14 @@ export interface ContextSlots {
   /** Every non-date number found, so a quantity is compared against all of them. */
   quantities?: string[]
   entity: string | null
+  /** Every entity found (gazetteer; a city also yields its country). Server-side only. */
+  entities?: string[] | null
   negation: boolean
   modality: 'asserted' | 'hedged' | 'reported'
 }
+
+/** Slots the user changed; the server detects the rest. */
+export type SlotOverrides = Partial<Pick<ContextSlots, 'date' | 'quantity' | 'entity' | 'negation' | 'modality'>>
 
 export interface FactCheck {
   id: string
@@ -113,13 +118,17 @@ export interface FactCheck {
   /** When the claim was made (AVeriTeC), as opposed to when it was checked. */
   claimDate?: string | null
   dataset?: string
-  /** Publisher's own wording — never mapped onto our labels here. */
+  /** Publisher's own wording — always shown as is. */
   verdictOriginal: string
+  /** Internal label for filtering only (null = no verdict in the dataset; 'other' = unmapped wording). */
+  verdictLabel?: VerdictLabel | null
   url: string
   slots: ContextSlots
 }
 
-export type SlotKey = 'date' | 'quantity' | 'entity' | 'negation'
+export type VerdictLabel = 'false' | 'misleading' | 'mixed' | 'true' | 'unproven' | 'satire' | 'other'
+
+export type SlotKey = 'date' | 'quantity' | 'entity' | 'negation' | 'modality'
 
 export interface SlotComparison {
   slot: SlotKey
@@ -141,4 +150,116 @@ export interface DatabaseStats {
   passages: number
   factChecks: Record<string, number>
   semanticIndex: { ready: boolean; passages: number; factChecks: number }
+}
+
+// ------------------------------------------------------------------ F03 summaries and claims
+
+export interface GeneratorStatus {
+  backend: string
+  model: string
+  available: boolean
+  reason: 'ok' | 'model_not_pulled' | 'unreachable' | 'disabled' | string
+}
+
+export interface Citation {
+  passageId: string
+  page: number | null
+  paragraph: number
+}
+
+export interface SummaryStatement {
+  text: string
+  language: Lang
+  citations: Citation[]
+  /** Numbers in the statement that occur in none of the cited passages. */
+  numbersNotInSource: string[]
+}
+
+export interface SummaryRun {
+  id: string
+  investigationId: string
+  versionId: string
+  state: JobState
+  progress: number
+  outcome: 'ok' | 'partial' | 'unsupported' | 'error' | null
+  /** i18n key under `claims.msg.*` */
+  messageKey: string | null
+  method: 'llm' | 'extractive' | 'mixed'
+  model: string | null
+  promptVersion: string
+  summary: SummaryStatement[]
+  stats: {
+    chunks?: number; chunksTotal?: number; charsCovered?: number; charsTotal?: number
+    claimsProposed?: number; claimsDuplicate?: number; claimsDropped?: number; statementsDropped?: number
+    rewritesRejected?: number; fallbackChunks?: number; outputTokens?: number; latencyMs?: number; errors?: string[]
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+export type ClaimStatus = 'proposed' | 'selected' | 'rejected'
+export type ClaimKind = 'factual' | 'opinion' | 'unverifiable'
+
+export interface Claim {
+  id: string
+  investigationId: string
+  origin: 'extracted' | 'direct'
+  runId: string | null
+  kind: ClaimKind
+  /** Optimistic-lock counter; send it back with every edit. */
+  revision: number
+  text: string
+  language: Lang
+  slots: ContextSlots
+  status: ClaimStatus
+  lastAuthor: 'ai' | 'user'
+  source: null | {
+    versionId: string
+    documentTitle: string | null
+    passageId: string
+    page: number | null
+    charStart: number
+    charEnd: number
+    /** Exact source text the claim was proposed from. */
+    quote: string
+  }
+  grounding: { quoteMatch?: 'exact' | 'normalized' | 'fuzzy'; addedTerms?: string[]; rewriteRejected?: boolean }
+  priorChecks: null | { runId: string; outcome: PriorCheckOutcome; claimRevision: number; createdAt: string; count: number; stale: boolean }
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ClaimRevision {
+  revision: number
+  text: string
+  language: Lang
+  slots: ContextSlots
+  status: ClaimStatus
+  author: 'ai' | 'user'
+  /** e.g. "proposed", "created", "text", "slots", "status:selected", "kind:opinion", "note" */
+  change: string
+  note: string
+  createdAt: string
+}
+
+export interface ClaimPatch {
+  revision: number
+  text?: string
+  slots?: SlotOverrides
+  status?: ClaimStatus
+  kind?: ClaimKind
+  note?: string
+}
+
+export type PriorCheckOutcome = 'same_claim_found' | 'related_only' | 'no_match'
+
+export interface PriorCheckRun {
+  id: string
+  claimId: string
+  claimRevision: number
+  outcome: PriorCheckOutcome
+  matches: FactCheckMatch[]
+  createdAt: string
+  /** The claim's text or slots changed since this run. */
+  stale: boolean
 }

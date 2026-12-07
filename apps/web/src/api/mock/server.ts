@@ -1,7 +1,7 @@
 // In-memory mock of the planned FastAPI endpoints. Used when VITE_API_URL is unset.
 import type {
-  ContextSlots, DocumentVersion, FactCheckMatch, Investigation, Job, Passage,
-  DatabaseStats, SearchFilters, SearchResponse, SubmitInput,
+  Claim, ClaimPatch, ClaimRevision, ContextSlots, DocumentVersion, FactCheckMatch, GeneratorStatus, Investigation, Job, Passage,
+  DatabaseStats, PriorCheckRun, SearchFilters, SearchResponse, SlotOverrides, SubmitInput, SummaryRun,
 } from '../types'
 import * as db from './data'
 import { compareSlots, detectLanguage, expandQuery, extractSlots, normalize, overlapScore, splitPassages, tokenize } from './nlp'
@@ -250,4 +250,25 @@ export const mockApi = {
         return { factCheck: f, comparison, kind: !differs && informative >= 1 ? 'same_claim' : 'related_different' } as FactCheckMatch
       })
   },
+
+  async detectSlots(text: string): Promise<ContextSlots> {
+    return extractSlots(text)
+  },
+  async searchFactChecksWithOverrides(claim: string, overrides: SlotOverrides): Promise<FactCheckMatch[]> {
+    return this.searchFactChecks(claim, { ...extractSlots(claim), ...overrides })
+  },
+
+  // F03 needs the generator and the database: the mock says so instead of inventing summaries or claims.
+  async generatorStatus(): Promise<GeneratorStatus> {
+    return { backend: 'mock', model: '', available: false, reason: 'disabled' }
+  },
+  async startSummaryRun(_id: string, _versionId: string): Promise<SummaryRun> { throw new ApiError(501, 'needs_backend') },
+  async listSummaryRuns(_id: string, _versionId?: string): Promise<SummaryRun[]> { return [] },
+  async cancelSummaryRun(_id: string, _runId: string): Promise<SummaryRun> { throw new ApiError(501, 'needs_backend') },
+  async listClaims(_id: string): Promise<Claim[]> { return [] },
+  async createClaim(_id: string, _text: string, _note?: string): Promise<Claim> { throw new ApiError(501, 'needs_backend') },
+  async updateClaim(_id: string, _claimId: string, _patch: ClaimPatch): Promise<Claim> { throw new ApiError(501, 'needs_backend') },
+  async listClaimRevisions(_id: string, _claimId: string): Promise<ClaimRevision[]> { return [] },
+  async runPriorChecks(_id: string, _claimId: string, _revision: number): Promise<PriorCheckRun> { throw new ApiError(501, 'needs_backend') },
+  async listPriorCheckRuns(_id: string, _claimId: string): Promise<PriorCheckRun[]> { return [] },
 }

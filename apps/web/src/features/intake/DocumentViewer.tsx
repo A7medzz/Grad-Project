@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { originalFileUrl } from '../../api/client'
 import { usePassages } from '../../api/hooks'
 import type { DocumentVersion, Passage } from '../../api/types'
@@ -52,6 +53,11 @@ export function DocumentViewer({ investigationId, documents, selectedId, onSelec
         <div className="flex items-center gap-2.5">
           <Icon name="file" size={18} className="text-primary" />
           <h2 className="min-w-0 flex-1 truncate text-lg font-semibold" dir={dirFor(doc.language)}>{doc.title}</h2>
+          {doc.investigationId && (
+            <Link to={`../claims?doc=${doc.id}`} relative="path" className="rounded-sm px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-soft">
+              {t('claims.summary.fromViewer')}
+            </Link>
+          )}
           {documents.length > 1 && (
             <select
               aria-label={t('viewer.document')}

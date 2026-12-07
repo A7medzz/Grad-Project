@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { api } from '../../api/client'
-import { useFactCheckSearch } from '../../api/hooks'
-import type { ContextSlots, FactCheckMatch } from '../../api/types'
+import { useNavigate, useParams } from 'react-router-dom'
+import { api, usingMock } from '../../api/client'
+import { useCreateClaim, useDetectedSlots, useFactCheckSearch, useFactCheckSearchOverrides } from '../../api/hooks'
+import type { ContextSlots, FactCheckMatch, SlotOverrides } from '../../api/types'
 import { Badge, Button, Card, Segmented, Spinner } from '../../components/ui'
 import { Icon } from '../../components/ui/Icon'
 import { formatDate } from '../../lib/format'
@@ -17,22 +18,44 @@ const CLAIM_EXAMPLES = [
   'Hunter Biden had no experience in Ukraine or in the energy sector when he joined the board of Burisma.',
 ]
 
+function useDebounced<T>(value: T, ms = 350): T {
+  const [v, setV] = useState(value)
+  useEffect(() => {
+    const id = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(id)
+  }, [value, ms])
+  return v
+}
+
 export function PriorChecksPage() {
   const { t, i18n } = useTranslation()
   const lng = i18n.resolvedLanguage ?? 'en'
+  const { investigationId = '' } = useParams()
+  const navigate = useNavigate()
   const [claim, setClaim] = useState('')
-  const detected = useMemo(() => api.extractSlots(claim), [claim])
+  // Local preview while typing; the server's slots (gazetteer, scaled numbers) replace it once available.
+  const preview = useMemo(() => api.extractSlots(claim), [claim])
+  const debounced = useDebounced(claim)
+  const server = useDetectedSlots(usingMock ? '' : debounced)
+  const detected: ContextSlots = !usingMock && server.data && debounced === claim ? server.data : preview
   const [overrides, setOverrides] = useState<Partial<ContextSlots>>({})
   const slots: ContextSlots = { ...detected, ...overrides }
   const [editing, setEditing] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
-  const find = useFactCheckSearch()
+  const legacy = useFactCheckSearch()
+  const withOverrides = useFactCheckSearchOverrides()
+  const find = usingMock ? legacy : withOverrides
+  const search = () => usingMock
+    ? legacy.mutate({ claim, slots })
+    : withOverrides.mutate({ claim, overrides: overrides as SlotOverrides })
+  const save = useCreateClaim(investigationId)
 
   const matches = (find.data ?? []).filter((m) => filter === 'all' || m.kind === filter)
   const slotValue = (k: (typeof SLOT_KEYS)[number]) => {
     const v = slots[k]
     if (k === 'negation') return v ? t('prior.yes') : t('prior.no')
     if (k === 'modality') return t(`prior.modality.${v}`)
+    if (k === 'entity' && !overrides.entity && slots.entities?.length) return slots.entities.join(', ')
     return (v as string | null) ?? t('prior.none')
   }
 
@@ -83,11 +106,17 @@ export function PriorChecksPage() {
           </dl>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setEditing((e) => !e)}>{editing ? t('prior.doneEditing') : t('prior.editSlots')}</Button>
-            <Button className="ms-auto" disabled={find.isPending || !claim.trim()} onClick={() => find.mutate({ claim, slots })}>
+            <Button className="ms-auto" disabled={find.isPending || !claim.trim()} onClick={search}>
               {find.isPending && <Spinner />}
               {t('prior.find')}
             </Button>
           </div>
+          {!usingMock && (
+            <Button variant="ghost" className="self-start" disabled={!claim.trim() || save.isPending}
+              onClick={() => save.mutate({ text: claim }, { onSuccess: () => navigate(`/investigations/${investigationId}/claims`) })}>
+              <Icon name="plus" size={14} />{t('prior.saveClaim')}
+            </Button>
+          )}
         </Card>
         <div className="flex gap-2.5 rounded-md bg-primary-soft p-3.5 text-xs leading-relaxed text-primary">
           <Icon name="info" className="mt-0.5" />
@@ -140,11 +169,19 @@ export function PriorChecksPage() {
   )
 }
 
-function MatchCard({ match, lng }: { match: FactCheckMatch; lng: string }) {
+export function MatchCard({ match, lng }: { match: FactCheckMatch; lng: string }) {
   const { t } = useTranslation()
   const f = match.factCheck
   const same = match.kind === 'same_claim'
   const differs = match.comparison.filter((c) => c.status === 'differs').map((c) => t(`prior.slot.${c.slot}`))
+  const cell = (slot: string, v: string) => {
+    if (slot === 'negation') return t(`prior.${v}`)
+    if (slot === 'modality') return t(`prior.modality.${v}`)
+    // "--MM-DD" = day and month without a year (server format) → shown as DD/MM, always left-to-right.
+    if (slot === 'date' && v.startsWith('--')) return <bdi dir="ltr">{v.slice(2).split('-').reverse().join('/')}</bdi>
+    if (slot === 'date') return <bdi dir="ltr">{v}</bdi>
+    return v
+  }
   return (
     <Card className="flex flex-col gap-3 p-4.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -163,6 +200,9 @@ function MatchCard({ match, lng }: { match: FactCheckMatch; lng: string }) {
       <div className="flex items-center gap-2 text-xs text-ink-muted">
         {t('prior.verdict')}
         {f.verdictOriginal ? <Badge><bdi>{f.verdictOriginal}</bdi></Badge> : <span className="italic">{t('prior.noVerdict')}</span>}
+        {f.verdictLabel && (
+          <span className="ms-auto font-mono text-[10px]" title={t('prior.labelTip')}>{t('prior.internalLabel', { label: t(`prior.label.${f.verdictLabel}`) })}</span>
+        )}
       </div>
       <div className="overflow-hidden rounded-sm border border-line">
         <table className="w-full text-xs">
@@ -175,8 +215,8 @@ function MatchCard({ match, lng }: { match: FactCheckMatch; lng: string }) {
             {match.comparison.map((c) => (
               <tr key={c.slot}>
                 <th scope="row" className="px-3 py-2 text-start font-medium">{t(`prior.slot.${c.slot}`)}</th>
-                <td className="px-3 py-2" dir="auto">{c.slot === 'negation' ? t(`prior.${c.ours}`) : c.ours}</td>
-                <td className="px-3 py-2" dir="auto">{c.slot === 'negation' ? t(`prior.${c.theirs}`) : c.theirs}</td>
+                <td className="px-3 py-2" dir="auto">{cell(c.slot, c.ours)}</td>
+                <td className="px-3 py-2" dir="auto">{cell(c.slot, c.theirs)}</td>
                 <td className="px-3 py-1.5">
                   <Badge tone={c.status === 'match' ? 'success' : c.status === 'differs' ? 'danger' : 'neutral'}>{t(`prior.status.${c.status}`)}</Badge>
                 </td>

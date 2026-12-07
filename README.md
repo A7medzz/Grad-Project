@@ -3,8 +3,8 @@
 An Arabic–English investigation platform for journalists and fact-checkers, with a simplified experience for the general public.
 
 **Project root:** this folder, currently named `testing/`  
-**Stage:** P1/P2 in progress — first three features implemented on branch `feature/p1-workspace-datasets`  
-**Application implementation:** F02 intake, F01 bilingual search and F04 previous checks implemented and tested on the provided datasets (see [Build report](docs/implementation/build-report.md))  
+**Stage:** P1–P3 in progress — F01/F02/F04 on `feature/p1-workspace-datasets`; F03 and completed F04 on `feature/p3-claims-f03-f04`  
+**Application implementation:** F02 intake, F01 bilingual search, F03 summaries & editable claims and F04 previous checks implemented and tested on the provided datasets (see [Build report](docs/implementation/build-report.md) and [F03/F04 report](docs/implementation/f03-f04-report.md))  
 **Plan version:** 1.1 — 29 November 2026
 
 ## Start Here
@@ -18,6 +18,7 @@ An Arabic–English investigation platform for journalists and fact-checkers, wi
 | [Architecture audit](docs/audits/architecture-audit.md) | Findings, remaining uncertainties, and readiness assessment |
 | [Documentation map](docs/README.md) | Reading order, naming conventions, and maintenance rules |
 | [Build report](docs/implementation/build-report.md) | What is implemented, how to install, run and test it, measured results |
+| [F03/F04 report](docs/implementation/f03-f04-report.md) | Summaries, editable claims with revisions, grounding validator, context-aware previous-check matching, measured results |
 | [UI design](docs/design/README.md) | Figma screens for the implemented workspace |
 
 ## Main Capabilities
