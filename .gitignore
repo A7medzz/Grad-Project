@@ -7,7 +7,9 @@ __pycache__/
 node_modules/
 apps/web/dist/
 
-# data/raw (source datasets) and data/fixtures (validation samples) are committed.
+# data/fixtures (validation samples) are committed. data/raw (source datasets) is NOT: licence terms
+# (CC BY-NC, SemEval shared-task terms) — obtain the datasets from their sources, see data/README.md.
+data/raw/
 # The built database is too large for git (>100 MB): it is a GitHub Release asset (scripts/fetch_data.py).
 # Uploads are private investigation content and never committed.
 data/db/

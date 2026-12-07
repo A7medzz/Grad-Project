@@ -2,7 +2,7 @@
 
 | Folder | In git | Content |
 |---|---|---|
-| `raw/` | yes | Source datasets, extracted from the original archives (data files, READMEs and licences only) |
+| `raw/` | **no** | Source datasets, extracted from the original archives — download them from the sources below (licence terms), then `scripts/load_datasets.py all` |
 | `fixtures/` | yes | Seeded validation samples built by `scripts/build_fixtures.py` (used by `npm run validate`) |
 | `db/` | no (>100 MB) | Built SQLite database + vectors — download with `scripts/fetch_data.py` or rebuild with `scripts/load_datasets.py all` |
 | `uploads/` | never | Private files added to investigations |
@@ -17,3 +17,7 @@
 | AVeriTeC | `raw/averitec/AVeriTeC-main/` | CC BY-NC 4.0 | Schlichtkrull et al., *AVeriTeC*, NeurIPS 2023 Datasets & Benchmarks |
 
 Non-commercial, academic use only. Keep attribution when reusing.
+
+The raw datasets are not redistributed in this repository. Get each one from its authors (links in the citations),
+extract it into the path shown above, then build the database with `python -I scripts/load_datasets.py all`.
+Tests (`tests/`) and `npm run validate` do not need `raw/`.
