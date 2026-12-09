@@ -1,4 +1,5 @@
-"""FastAPI app for the investigation workspace (F01 search, F02 intake, F03 summaries/claims, F04 previous checks).
+"""FastAPI app for the investigation workspace (F01 search, F02 intake, F03 summaries/claims, F04 previous checks,
+F05 evidence-assisted assessment, F06 same-event comparison, social connectors + F07 reaction collection).
 
 Run from the Project folder:
     python -m uvicorn apps.api.main:app --port 8000
@@ -26,7 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core import claims, intake, llm, services, store  # noqa: E402
+from core import envfile  # noqa: E402
+
+envfile.load()  # Project/.env (git-ignored) before modules read their settings
+
+from core import assessment, claims, comparison, intake, llm, reactions, services, social, store  # noqa: E402
 from core.retrieval import encoder  # noqa: E402
 
 
@@ -36,6 +41,9 @@ async def lifespan(_: FastAPI):
     if not conn.execute("SELECT 1 FROM investigations LIMIT 1").fetchone():
         services.create_investigation(conn, "Demo investigation")
     services.ENGINE.refresh(conn)
+    # Runs that were queued/running when the API stopped can never finish: mark them interrupted (paused F05 runs stay).
+    for module in (assessment, comparison, social, reactions):
+        module.recover_interrupted(conn)
     # Warm the embedding model in the background so the first search is fast.
     threading.Thread(target=encoder, daemon=True).start()
     yield
@@ -50,19 +58,31 @@ app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials
 
 @app.exception_handler(services.NotFound)
 @app.exception_handler(claims.NotFound)
+@app.exception_handler(comparison.NotFound)
+@app.exception_handler(social.NotFound)
+@app.exception_handler(reactions.NotFound)
 async def _not_found(_, __):
     return JSONResponse({"code": "not_found"}, status_code=404)
 
 
 @app.exception_handler(services.Conflict)
 @app.exception_handler(claims.Conflict)
-async def _conflict(_, __):
-    return JSONResponse({"code": "revision_conflict"}, status_code=409)
+@app.exception_handler(reactions.Conflict)
+async def _conflict(_, exc):
+    code = str(exc) if str(exc) in ("run_not_paused", "run_not_finished") else "revision_conflict"
+    return JSONResponse({"code": code}, status_code=409)
 
 
 @app.exception_handler(claims.Invalid)
+@app.exception_handler(comparison.Invalid)
+@app.exception_handler(reactions.Invalid)
 async def _invalid_claim(_, exc):
     return JSONResponse({"code": str(exc)}, status_code=422)
+
+
+@app.exception_handler(social.SocialError)
+async def _social(_, exc):
+    return JSONResponse({"code": exc.code, "retryable": exc.retryable}, status_code=422 if exc.code.startswith("invalid") else 503)
 
 
 @app.exception_handler(RequestValidationError)
@@ -153,6 +173,108 @@ class RevisionBody(BaseModel):
 
 class ToggleBody(BaseModel):
     passageId: str
+
+
+class AssessmentBody(BaseModel):
+    revision: int
+    questions: list[str] | None = Field(default=None, max_length=4)
+    socialRunId: str | None = None
+    reviewQuestions: bool = False          # pause after question generation so the user can edit them
+
+
+class ResumeBody(BaseModel):
+    revision: int
+    questions: list[str] | None = Field(default=None, max_length=4)
+
+
+class DecisionBody(BaseModel):
+    decision: Literal["accepted", "rejected"] | None = None
+
+
+class ConclusionBody(BaseModel):
+    revision: int
+    runId: str | None = None
+    label: Literal["supported", "refuted", "conflicting", "insufficient", "unresolved"]
+    rationale: str = Field(min_length=1, max_length=4000)
+    reviewer: str = Field(default="local-user", min_length=1, max_length=80)   # sign-in (stage 02) will replace this
+
+
+class ComparisonBody(BaseModel):
+    event: str = Field(min_length=1, max_length=1000)
+    versionIds: list[str] = Field(min_length=2, max_length=6)
+    windowStart: str | None = None
+    windowEnd: str | None = None
+    eventDecisions: dict[str, Literal["include", "exclude"]] = Field(default_factory=dict)
+    basedOn: str | None = None
+
+
+class ComparisonNote(BaseModel):
+    note: str = Field(default="", max_length=5000)
+    reviewed: bool = False
+
+
+class SocialQuery(BaseModel):
+    q: str = Field(min_length=1, max_length=512)
+    language: Literal["ar", "en"] | None = None
+    kind: str = "user"
+
+
+class SocialSearchBody(BaseModel):
+    purpose: Literal["evidence", "coverage", "reactions"] = "evidence"
+    targetText: str = Field(min_length=1, max_length=2000)
+    targetRef: str | None = Field(default=None, max_length=100)
+    queries: list[SocialQuery] | None = Field(default=None, max_length=6)
+    languages: list[Literal["ar", "en"]] = ["ar", "en"]
+    since: str | None = None
+    until: str | None = None
+    maxPosts: int = Field(default=40, ge=1, le=500)
+    includeContext: bool = False
+
+
+class QueryPlanBody(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    languages: list[Literal["ar", "en"]] = ["ar", "en"]
+    since: str | None = None
+    until: str | None = None
+    purpose: Literal["evidence", "coverage", "reactions"] = "evidence"
+
+
+class ImportPostBody(BaseModel):
+    role: Literal["claim_source", "candidate_evidence", "reaction"] = "claim_source"
+
+
+class ReactionTargetBody(BaseModel):
+    decision: str = Field(min_length=1, max_length=1000)
+    context: str = Field(default="", max_length=2000)
+    entities: list[str] | None = Field(default=None, max_length=12)
+
+
+class ReactionTargetRevision(ReactionTargetBody):
+    revision: int = Field(ge=1)
+
+
+class ReactionAnalysisBody(BaseModel):
+    targetId: str
+    collectionRunId: str
+
+
+class ReactionReviewBody(BaseModel):
+    field: Literal["sentiment", "stance"]
+    label: str | None = None
+    note: str = Field(default="", max_length=1000)
+
+
+class ReactionCollectionBody(BaseModel):
+    decision: str = Field(min_length=1, max_length=1000)
+    context: str = Field(default="", max_length=2000)
+    entities: list[str] | None = Field(default=None, max_length=12)
+    targetId: str | None = None
+    revision: int | None = None
+    queries: list[SocialQuery] | None = Field(default=None, max_length=6)
+    languages: list[Literal["ar", "en"]] = ["ar", "en"]
+    since: str | None = None
+    until: str | None = None
+    maxPosts: int = Field(default=60, ge=1, le=500)
 
 
 # ------------------------------------------------------------------ routes
@@ -348,3 +470,191 @@ def run_prior_checks(inv_id: str, claim_id: str, body: RevisionBody):
 @app.get("/investigations/{inv_id}/claims/{claim_id}/prior-check-runs")
 def list_prior_check_runs(inv_id: str, claim_id: str):
     return claims.list_prior_check_runs(store.db(), claim_id, inv_id)
+
+
+# ------------------------------------------------------------------ F05 evidence-assisted assessment
+@app.post("/investigations/{inv_id}/claims/{claim_id}/assessment-runs", status_code=202)
+def start_assessment(inv_id: str, claim_id: str, body: AssessmentBody):
+    return assessment.start_run(store.db(), inv_id, claim_id, body.revision, body.questions, body.socialRunId, body.reviewQuestions)
+
+
+@app.get("/investigations/{inv_id}/claims/{claim_id}/assessment-runs")
+def list_assessments(inv_id: str, claim_id: str):
+    return assessment.list_runs(store.db(), inv_id, claim_id)
+
+
+@app.get("/investigations/{inv_id}/assessment-runs/{run_id}")
+def get_assessment(inv_id: str, run_id: str):
+    return assessment.get_run(store.db(), run_id, inv_id)
+
+
+@app.post("/investigations/{inv_id}/assessment-runs/{run_id}/resume", status_code=202)
+def resume_assessment(inv_id: str, run_id: str, body: ResumeBody):
+    """Continue a run paused after question generation (409 if the claim changed since)."""
+    return assessment.resume_run(store.db(), inv_id, run_id, body.revision, body.questions)
+
+
+@app.post("/investigations/{inv_id}/assessment-runs/{run_id}/cancel")
+def cancel_assessment(inv_id: str, run_id: str):
+    return assessment.cancel_run(store.db(), run_id, inv_id)
+
+
+@app.put("/investigations/{inv_id}/assessment-runs/{run_id}/evidence/{evidence_id:path}")
+def decide_evidence(inv_id: str, run_id: str, evidence_id: str, body: DecisionBody):
+    return assessment.set_decision(store.db(), inv_id, run_id, evidence_id, body.decision)
+
+
+@app.post("/investigations/{inv_id}/claims/{claim_id}/conclusions", status_code=201)
+def add_conclusion(inv_id: str, claim_id: str, body: ConclusionBody):
+    return assessment.add_conclusion(store.db(), inv_id, claim_id, body.revision, body.runId, body.label, body.rationale, body.reviewer)
+
+
+@app.get("/investigations/{inv_id}/claims/{claim_id}/conclusions")
+def list_conclusions(inv_id: str, claim_id: str):
+    return assessment.list_conclusions(store.db(), inv_id, claim_id)
+
+
+# ------------------------------------------------------------------ F06 same-event coverage comparison
+@app.post("/investigations/{inv_id}/comparisons", status_code=202)
+def start_comparison(inv_id: str, body: ComparisonBody):
+    return comparison.start(store.db(), inv_id, body.event, body.versionIds, body.windowStart, body.windowEnd,
+                            body.eventDecisions, body.basedOn)
+
+
+@app.get("/investigations/{inv_id}/comparisons")
+def list_comparisons(inv_id: str):
+    services.get_investigation_row(store.db(), inv_id)
+    return comparison.list_runs(store.db(), inv_id)
+
+
+@app.get("/investigations/{inv_id}/comparisons/{run_id}")
+def get_comparison(inv_id: str, run_id: str):
+    return comparison.get(store.db(), run_id, inv_id)
+
+
+@app.patch("/investigations/{inv_id}/comparisons/{run_id}")
+def note_comparison(inv_id: str, run_id: str, body: ComparisonNote):
+    return comparison.save_note(store.db(), inv_id, run_id, body.note, body.reviewed)
+
+
+@app.post("/investigations/{inv_id}/comparisons/{run_id}/cancel")
+def cancel_comparison(inv_id: str, run_id: str):
+    return comparison.cancel(store.db(), run_id, inv_id)
+
+
+@app.get("/investigations/{inv_id}/document-candidates")
+def document_candidates(inv_id: str):
+    """Articles selectable for comparison: this investigation's documents (incl. imported posts)."""
+    return services.list_documents(store.db(), inv_id)
+
+
+# ------------------------------------------------------------------ social connectors (shared by F05/F06/F07)
+@app.get("/social/connectors")
+def social_connectors():
+    conn = store.db()
+    social.ensure_schema(conn)
+    return {"connectors": social.statuses(), "spentTodayUsd": round(social.spent_today(conn), 5), "dailyCapUsd": social.DAILY_USD}
+
+
+@app.post("/social/query-plan")
+def social_query_plan(body: QueryPlanBody):
+    return social.plan_queries(body.text, body.languages, body.since, body.until, exclude_replies=body.purpose != "reactions")
+
+
+@app.post("/investigations/{inv_id}/social-searches", status_code=202)
+def start_social_search(inv_id: str, body: SocialSearchBody):
+    return social.start_run(store.db(), inv_id, purpose=body.purpose, target_text=body.targetText,
+                            queries=[q.model_dump() for q in body.queries] if body.queries else None, languages=body.languages,
+                            since=body.since, until=body.until, max_posts=body.maxPosts, include_context=body.includeContext,
+                            target_ref=body.targetRef)
+
+
+@app.get("/investigations/{inv_id}/social-searches")
+def list_social_searches(inv_id: str, purpose: str | None = None):
+    services.get_investigation_row(store.db(), inv_id)
+    return social.list_runs(store.db(), inv_id, purpose)
+
+
+@app.get("/investigations/{inv_id}/social-searches/{run_id}")
+def get_social_search(inv_id: str, run_id: str):
+    return social.get_run(store.db(), run_id, inv_id)
+
+
+@app.post("/investigations/{inv_id}/social-searches/{run_id}/cancel")
+def cancel_social_search(inv_id: str, run_id: str):
+    return social.cancel_run(store.db(), run_id, inv_id)
+
+
+@app.post("/investigations/{inv_id}/social-searches/{run_id}/posts/{post_id}/import", status_code=201)
+def import_social_post(inv_id: str, run_id: str, post_id: str, body: ImportPostBody):
+    return services.import_social_post(store.db(), inv_id, run_id, post_id, body.role)
+
+
+# ------------------------------------------------------------------ F07 audience reactions
+# Decision target (revisioned) -> reaction collection (social run, purpose "reactions", replies as context)
+# -> analysis (XLM-R sentiment + target-conditioned LLM stance + grouped reasons) -> reviewer corrections.
+@app.post("/investigations/{inv_id}/reaction-collections", status_code=202)
+def start_reaction_collection(inv_id: str, body: ReactionCollectionBody):
+    return reactions.start_collection(store.db(), inv_id, target_id=body.targetId, decision=body.decision, context=body.context,
+                                      entities=body.entities, expected_revision=body.revision,
+                                      queries=[q.model_dump() for q in body.queries] if body.queries else None, languages=body.languages,
+                                      since=body.since, until=body.until, max_posts=body.maxPosts)
+
+
+@app.get("/investigations/{inv_id}/reaction-collections")
+def list_reaction_collections(inv_id: str):
+    services.get_investigation_row(store.db(), inv_id)
+    return social.list_runs(store.db(), inv_id, "reactions")
+
+
+@app.delete("/investigations/{inv_id}/social-searches/{run_id}")
+def delete_social_search(inv_id: str, run_id: str):
+    return reactions.delete_collection(store.db(), inv_id, run_id)
+
+
+@app.get("/investigations/{inv_id}/reaction-targets")
+def list_reaction_targets(inv_id: str):
+    services.get_investigation_row(store.db(), inv_id)
+    return reactions.list_targets(store.db(), inv_id)
+
+
+@app.post("/investigations/{inv_id}/reaction-targets", status_code=201)
+def create_reaction_target(inv_id: str, body: ReactionTargetBody):
+    return reactions.create_target(store.db(), inv_id, body.decision, body.context, body.entities)
+
+
+@app.put("/investigations/{inv_id}/reaction-targets/{target_id}")
+def revise_reaction_target(inv_id: str, target_id: str, body: ReactionTargetRevision):
+    return reactions.revise_target(store.db(), inv_id, target_id, body.revision, body.decision, body.context, body.entities)
+
+
+@app.get("/investigations/{inv_id}/reaction-analyses")
+def list_reaction_analyses(inv_id: str):
+    services.get_investigation_row(store.db(), inv_id)
+    return reactions.list_analyses(store.db(), inv_id)
+
+
+@app.post("/investigations/{inv_id}/reaction-analyses", status_code=202)
+def start_reaction_analysis(inv_id: str, body: ReactionAnalysisBody):
+    """Re-analyse an existing collection (new target revision, new model) without collecting or paying again."""
+    return reactions.start_analysis(store.db(), inv_id, body.targetId, body.collectionRunId)
+
+
+@app.get("/investigations/{inv_id}/reaction-analyses/{analysis_id}")
+def get_reaction_analysis(inv_id: str, analysis_id: str):
+    return reactions.get_analysis(store.db(), inv_id, analysis_id)
+
+
+@app.post("/investigations/{inv_id}/reaction-analyses/{analysis_id}/cancel")
+def cancel_reaction_analysis(inv_id: str, analysis_id: str):
+    return reactions.cancel_analysis(store.db(), inv_id, analysis_id)
+
+
+@app.put("/investigations/{inv_id}/reaction-analyses/{analysis_id}/posts/{post_id:path}/review")
+def review_reaction(inv_id: str, analysis_id: str, post_id: str, body: ReactionReviewBody):
+    return reactions.review(store.db(), inv_id, analysis_id, post_id, body.field, body.label, body.note)
+
+
+@app.get("/reactions/models")
+def reaction_models():
+    return {"sentiment": reactions.sentiment_status(), "stance": llm.status() | {"promptVersion": reactions.PROMPT_VERSION}}

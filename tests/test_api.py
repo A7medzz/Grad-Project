@@ -21,6 +21,7 @@ TMP = Path(tempfile.mkdtemp(prefix="platform-test-"))
 os.environ["PLATFORM_DB"] = str(TMP / "test.sqlite")
 os.environ["PLATFORM_UPLOADS"] = str(TMP / "uploads")
 os.environ["PLATFORM_VECTORS"] = str(TMP / "vectors")  # empty → keyword-only
+os.environ["PLATFORM_SENTIMENT"] = "off"  # XLM-R is not loaded in tests; stubbed where needed
 os.environ["PLATFORM_LLM"] = "off"  # generator is stubbed per test; quality is measured by eval/run_claims_eval.py
 sys.path.insert(0, str(ROOT))
 
@@ -277,6 +278,21 @@ class Api(unittest.TestCase):
         self.assertEqual(nlp.match_kind(cmp, similarity=None, overlap=0.2), "related_different")
         self.assertEqual(nlp.match_kind(cmp, similarity=0.84), "same_claim")
         self.assertEqual(claims.added_words("ستُحذف اللعبة غداً", "قالت إن اللعبة ستُحذف"), ["غداً"])  # diacritics don't split words
+
+    def test_relation_groups_what_the_user_may_do(self):
+        # Display groups: a changed detail on the same story is not lumped with an unrelated claim.
+        same = nlp.compare_slots(nlp.extract_slots("ستُحذف لعبة ببجي بعد 48 ساعة"), nlp.extract_slots("لعبة ببجي ستُحذف بعد 48 ساعة"))
+        changed = nlp.compare_slots(nlp.extract_slots("ستُحذف لعبة ببجي بعد 48 ساعة"), nlp.extract_slots("ستُحذف لعبة ببجي بعد 24 ساعة"))
+        bare = nlp.compare_slots(nlp.extract_slots("Fuel prices went up"), nlp.extract_slots("Fuel got more expensive"))
+        self.assertEqual(nlp.match_relation(same, similarity=0.95), "same_claim")
+        self.assertEqual(nlp.match_relation(changed, similarity=0.92), "different_details")
+        self.assertEqual(nlp.match_relation(bare, similarity=0.70), "same_topic")
+        self.assertEqual(nlp.match_relation(changed, similarity=0.04), "loosely_related")   # shares words, not meaning
+        res = self.client.post("/fact-checks/search", json={"claim": "رفعت وزارة البترول أسعار البنزين بنسبة 25٪ في ديسمبر 2026"}).json()
+        rel = {m["factCheck"]["id"]: m["relation"] for m in res}
+        self.assertEqual((rel["fc:same"], rel["fc:old"]), ("same_claim", "different_details"))
+        order = [nlp.RELATIONS.index(m["relation"]) for m in res]
+        self.assertEqual(order, sorted(order))  # most useful group first
 
     # ------------------------------------------------------------ F03 grounding
     def test_locate_and_validate_ground_model_output(self):

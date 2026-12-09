@@ -8,7 +8,8 @@
   "common": {
     "loading": "Loading…",
     "error": "Something went wrong. Try again.",
-    "close": "Close"
+    "close": "Close",
+    "remove": "Remove"
   },
   "nav": {
     "newInvestigation": "New investigation",
@@ -38,7 +39,11 @@
     "documents": "Documents",
     "search": "Search",
     "priorChecks": "Previous checks",
-    "claims": "Claims"
+    "claims": "Claims",
+    "assessment": "Assessment",
+    "compare": "Compare",
+    "social": "Social",
+    "reactions": "Reactions"
   },
   "intake": {
     "title": "Add content",
@@ -363,7 +368,8 @@
       "reject": "Reject",
       "edit": "Edit",
       "history": "History",
-      "prior": "Find previous checks"
+      "prior": "Find previous checks",
+      "assess": "Assess evidence"
     },
     "edit": {
       "text": "Claim text",
@@ -384,10 +390,10 @@
     },
     "prior": {
       "outcome": {
-        "same_claim_found_one": "Previous check of the same claim",
-        "same_claim_found_other": "Same claim among {{count}} previous checks",
-        "related_only_one": "{{count}} related check — different context",
-        "related_only_other": "{{count}} related checks — different context",
+        "same_claim_found_one": "Yes — checked before",
+        "same_claim_found_other": "Yes — checked before ({{count}} results)",
+        "related_only_one": "Not this exact claim · {{count}} similar result",
+        "related_only_other": "Not this exact claim · {{count}} similar results",
         "no_match": "No previous check found"
       },
       "stale": "Stale — run on rev {{rev}}",
@@ -397,6 +403,695 @@
       "none": "Not searched yet.",
       "earlier_one": "{{count}} earlier search kept",
       "earlier_other": "{{count}} earlier searches kept"
+    }
+  },
+  "pm": {
+    "searching": "Searching 122k archived fact-checks in Arabic and English…",
+    "answer": {
+      "yes": "Yes — this claim has been checked before",
+      "yesBody": "{{publisher}} rated it “{{verdict}}” ({{date}}).",
+      "yesNoVerdict": "{{publisher}} checked it; the dataset does not include their verdict — open the article.",
+      "moreSame_one": "{{count}} more check of the same claim is listed below.",
+      "moreSame_other": "{{count}} more checks of the same claim are listed below.",
+      "similar": "Not this exact claim",
+      "similarBody_one": "{{count}} fact-check is about a similar claim, but a key detail (date, number, place or negation) is different. Its verdict does not carry over to your claim.",
+      "similarBody_other": "{{count}} fact-checks are about similar claims, but a key detail (date, number, place or negation) is different. Their verdicts do not carry over to your claim.",
+      "topic": "No check of this exact claim",
+      "topicBody_one": "{{count}} fact-check covers the same subject. Use it as background, not as a verdict.",
+      "topicBody_other": "{{count}} fact-checks cover the same subject. Use them as background, not as a verdict.",
+      "none": "No previous check of this claim was found",
+      "looseBody_one": "Only {{count}} loosely related result shares a few words with it. This says nothing about whether the claim is true.",
+      "looseBody_other": "Only {{count}} loosely related results share a few words with it. This says nothing about whether the claim is true.",
+      "caution": "Previous checks are historical. Read the publisher's article before relying on one — they never replace your own investigation."
+    },
+    "rel": {
+      "same_claim": {
+        "short": "Same claim",
+        "title": "Same claim — already checked",
+        "explain": "Same subject and the key details agree. The publisher's verdict is about your claim."
+      },
+      "different_details": {
+        "short": "Different details",
+        "title": "Similar claim — key details differ",
+        "explain": "Same story, but a date, number, place or negation was changed. Do not reuse these verdicts."
+      },
+      "same_topic": {
+        "short": "Same topic",
+        "title": "Same topic — not enough to call it your claim",
+        "explain": "Nothing contradicts your claim, but too few details are shared to know it is the same statement. Background only."
+      },
+      "loosely_related": {
+        "short": "Loosely related",
+        "title": "Loosely related",
+        "explain": "Shares a few words only. Probably about something else."
+      }
+    },
+    "why": {
+      "same_claim": "The checked claim is about the same thing and no detail contradicts yours. Still open the article: the verdict reflects what was known on its date.",
+      "different_details": "Do not reuse this verdict — it was about a different claim: {{diffs}}.",
+      "same_topic": "Same subject, but there are not enough shared dates, numbers or names to confirm it is your claim.",
+      "loosely_related": "Only a few words in common and low meaning similarity. Shown for completeness."
+    },
+    "diffItem": "{{slot}} is {{ours}} in yours but {{theirs}} in theirs",
+    "showLoose_one": "Show {{count}} loosely related result",
+    "showLoose_other": "Show {{count}} loosely related results",
+    "checkedClaim": "Claim that was fact-checked",
+    "theirVerdict": "Publisher's verdict:",
+    "closeness": "Meaning similarity:",
+    "closenessTip": "How close the two claims are in meaning (multilingual embedding cosine). High similarity alone does not make it the same claim — the details must also agree.",
+    "close": {
+      "very": "very close",
+      "close": "close",
+      "some": "somewhat",
+      "low": "low"
+    },
+    "showDetails": "Show compared details",
+    "hideDetails": "Hide compared details",
+    "tableCaption": "Details compared between your claim and the checked claim",
+    "col": {
+      "detail": "Detail",
+      "yours": "Your claim",
+      "theirs": "Checked claim",
+      "result": "Same?"
+    },
+    "slot": {
+      "date": "Date",
+      "quantity": "Number",
+      "entity": "Place / name",
+      "negation": "Says “not”",
+      "modality": "Certainty"
+    },
+    "val": {
+      "negYes": "yes (negated)",
+      "negNo": "no",
+      "mod": {
+        "asserted": "stated as fact",
+        "hedged": "hedged (may / reportedly)",
+        "reported": "attributed (“X said”)"
+      }
+    },
+    "res": {
+      "same": "Same",
+      "different": "Different",
+      "cantCompare": "Can't compare"
+    },
+    "notMentioned": "not mentioned",
+    "noYear": "no year",
+    "cantCompareHint": "“Can't compare” means the detail appears in only one of the two claims — it is neither a match nor a contradiction.",
+    "noDetails": "Neither claim contains a date, number, place or negation to compare — the grouping is based on meaning only.",
+    "openArticle": "Open fact-check article"
+  },
+  "assess": {
+    "claims": "Claims to assess",
+    "noClaims": "No claims yet. Add or select a claim in the Claims tab first.",
+    "claimUnder": "Claim under assessment",
+    "heuristicMode": "Heuristic mode (local model off)",
+    "notFactual": "This claim is marked as opinion/unverifiable. Evidence can still be collected, but a factual label may not apply.",
+    "questions": "Investigation questions",
+    "questionsHint": "editable — they steer what evidence is searched",
+    "direct": "claim itself",
+    "questionN": "Question {{n}}",
+    "addQuestion": "Add question",
+    "autoQuestions": "Leave empty to generate questions automatically. The claim itself is always searched too (baseline).",
+    "lastRun": "Last run {{when}}",
+    "run": "Assess evidence",
+    "rerun": "Run again",
+    "stale": "This assessment was made for revision {{rev}}. The claim changed since — run it again.",
+    "aiSuggestion": "AI suggestion — provisional",
+    "method": {
+      "llm": "Local model {{model}} + rule-based label",
+      "heuristic": "Heuristic (no model): sentence similarity + context details",
+      "heuristic_fallback": "Model failed — heuristic used instead",
+      "llm_partial": "Local model ({{model}}); some passages judged by the heuristic after a model error"
+    },
+    "provisional": "Provisional assessment:",
+    "label": {
+      "supported": "Supported",
+      "refuted": "Refuted",
+      "conflicting": "Conflicting evidence",
+      "insufficient": "Insufficient evidence",
+      "unresolved": "Unresolved"
+    },
+    "labelExplain": {
+      "supported": "At least two independent sources state the same fact and none contradicts it.",
+      "refuted": "At least two independent sources state an incompatible fact and none supports the claim.",
+      "conflicting": "Some independent sources support the claim and others contradict it. Read both sides before concluding.",
+      "insufficient": "The retrieved material does not settle the claim. This is not a “false” verdict — evidence may exist outside this collection."
+    },
+    "numbersNotInSource": "number not in cited source: {{n}}",
+    "howDecided": "How is this label decided?",
+    "rule": "Each passage is classified as supports / contradicts / not settled / not relevant. Passages are grouped by independent source (same website = one source; near-identical copies across outlets = one source). Supported: ≥2 groups support and none contradict. Refuted: ≥2 contradict and none support. Conflicting: both present. Otherwise: insufficient. Previous fact-checks are shown as context and never decide the label.",
+    "sufficiency": "Is the evidence enough?",
+    "tile": {
+      "supporting": "sources support",
+      "contradicting": "sources contradict",
+      "unsettled": "passages on topic but not settling it",
+      "sources": "independent sources",
+      "passages_one": "{{count}} passage",
+      "passages_other": "{{count}} passages",
+      "used_one": "{{count}} passage reviewed",
+      "used_other": "{{count}} passages reviewed"
+    },
+    "questionCoverage": "Questions answered by the evidence",
+    "unanswered": "not answered",
+    "gapsTitle": "Gaps and cautions",
+    "gap": {
+      "no_relevant_evidence": "No relevant evidence was found in the searched collection.",
+      "unanswered_questions": "Some investigation questions are not answered by any passage.",
+      "single_source": "All relevant evidence comes from a single source.",
+      "copied_reporting": "Some passages are near-copies of each other — they count as one source, not independent confirmation.",
+      "evidence_predates_claim": "Some evidence was published before the date in the claim and may describe an earlier situation.",
+      "conflict": "Sources disagree: some support, some contradict.",
+      "semantic_index_unavailable": "The semantic index is not ready — only keyword search was used, so cross-language evidence may be missed.",
+      "prior_check_exists": "A previous fact-check of this same claim exists — read it (Previous checks tab), but it does not decide this assessment.",
+      "model_heuristic_disagree": "The model and the heuristic disagree on at least one passage — review those items.",
+      "no_cross_language_queries": "Questions were searched only in their own language."
+    },
+    "priorContext": "Historical context (not used for the label):",
+    "evidence": "Evidence",
+    "evidenceHint": "accept or reject items — the label is recalculated immediately",
+    "noEvidence": "No passages were retrieved for this claim.",
+    "relGroup": {
+      "contradicts": "Contradicts the claim",
+      "supports": "Supports the claim",
+      "not_established": "On topic, does not settle it",
+      "not_relevant": "Not relevant"
+    },
+    "rel": {
+      "supports": "Supports",
+      "contradicts": "Contradicts",
+      "not_established": "Not settled",
+      "not_relevant": "Not relevant"
+    },
+    "showIrrelevant_one": "Show {{count}} not-relevant passage",
+    "showIrrelevant_other": "Show {{count}} not-relevant passages",
+    "rejected_one": "{{count}} item you rejected",
+    "rejected_other": "{{count}} items you rejected",
+    "heuristicSaid": "heuristic: {{rel}}",
+    "disagree": "model and heuristic disagree",
+    "attached": "attached by you",
+    "copied": "copy of another source",
+    "accepted": "accepted",
+    "reason": {
+      "low_similarity": "Different subject from the claim.",
+      "detail_differs": "Same subject, but a detail differs: {{slots}}.",
+      "close_and_details_agree": "Same subject and the key details agree.",
+      "very_close": "Almost the same statement as the claim.",
+      "related_but_unsettled": "Related, but does not state the claim's fact.",
+      "reports_claim": "Reports that the claim is circulating — restating a claim is not evidence for it."
+    },
+    "accept": "Accept",
+    "reject": "Reject",
+    "undo": "Undo",
+    "openSource": "Open source",
+    "human": "Human",
+    "conclusionTitle": "Your conclusion",
+    "conclusionHint": "Saved separately from the AI suggestion, with your rationale and the evidence it was based on. Re-running the assessment never changes it.",
+    "rationale": "Rationale (required): what evidence decided it, what is still missing…",
+    "basedOn": "Based on run …{{ref}}",
+    "saveConclusion": "Save conclusion",
+    "superseded": "superseded",
+    "conclusionStale": "claim changed since",
+    "msg": {
+      "queued": "Queued…",
+      "questions": "Preparing investigation questions…",
+      "retrieving": "Searching Arabic and English evidence…",
+      "reading": "Reading the evidence…",
+      "model": "Local model is reading the passages…",
+      "ok": "Done",
+      "partial": "Done — the semantic index was unavailable, results may be incomplete",
+      "insufficient_evidence": "Done — the evidence is insufficient",
+      "error": "The assessment failed (execution error, not an evidence result). Try again.",
+      "cancelled": "Cancelled",
+      "paused": "Paused: waiting for you to check the questions.",
+      "interrupted": "This run was interrupted (the server stopped while it was running). Run it again."
+    },
+    "factCheckGroup_one": "{{count}} fact-check article (context only)",
+    "factCheckGroup_other": "{{count}} fact-check articles (context only)",
+    "factCheckHint": "Published fact-checks are previous checks: read them in the Previous checks tab. They are listed here for context and never count towards the provisional label.",
+    "reviewFirst": "Let me review the questions first",
+    "reviewFirstHint": "The run stops after writing its questions; nothing is searched until you continue.",
+    "pausedBadge": "Paused",
+    "pausedTitle": "Check the questions before searching",
+    "pausedHint": "Edit, remove or add questions. The claim itself is always searched. Continuing uses the same claim revision.",
+    "pausedContinue": "Continue with these questions",
+    "pausedCancel": "Discard this run",
+    "pausedStale": "The claim changed after this run paused. Discard it and start a new one.",
+    "missingVersions_one": "1 cited document was deleted: its citations no longer resolve. Rerun the assessment.",
+    "missingVersions_other": "{{count}} cited documents were deleted: their citations no longer resolve. Rerun the assessment.",
+    "inheritedNote_one": "1 accept/reject decision was carried over from your earlier run on the same claim. You can change it.",
+    "inheritedNote_other": "{{count}} accept/reject decisions were carried over from your earlier run on the same claim. You can change them.",
+    "inherited": "carried over",
+    "citesOnlyUnsettled": "its sources do not settle this",
+    "addressed": "on topic, not settled ({{refs}})",
+    "alsoSearched": "also searched as: {{q}}",
+    "decisionLog_one": "Decision history (1)",
+    "decisionLog_other": "Decision history ({{count}})",
+    "undone": "undone",
+    "byUser": "by you",
+    "inheritedFrom": "carried over",
+    "reviewerName": "Your name",
+    "decisionName": {
+      "accepted": "accepted",
+      "rejected": "rejected"
+    }
+  },
+  "compare": {
+    "history": "Previous comparisons",
+    "nArticles_one": "{{count}} article",
+    "nArticles_other": "{{count}} articles",
+    "notice": "Differences are cited, not judged. A detail missing from an article is missing from the selected text only — not proof that the outlet denied or hid it. Emphasis is not evidence of bias.",
+    "idle": "Describe the event, pick 2–6 articles (from this investigation or the corpus) and run a comparison.",
+    "setup": "Compare coverage of one event",
+    "event": "Event",
+    "eventPlaceholder": "e.g. The government raised fuel prices in December 2026",
+    "from": "From",
+    "to": "To",
+    "articles": "Articles",
+    "fromInvestigation": "From this investigation ({{count}})",
+    "noDocs": "No documents yet — add some in Documents or import posts in Social.",
+    "post": "post",
+    "fromCorpus": "Find articles in the corpus",
+    "searchPlaceholder": "Search Arabic & English news…",
+    "findPosts": "Find posts about this event on X",
+    "run": "Compare",
+    "needTwo": "Select at least two articles.",
+    "err": {
+      "article_count": "Select between 2 and 6 articles.",
+      "invalid_window": "The date window is invalid.",
+      "event_required": "Describe the event first.",
+      "not_found": "One of the articles is no longer available.",
+      "invalid_event_decision": "That event decision is not valid for the selected articles."
+    },
+    "generated": "Generated comparison",
+    "method": {
+      "llm": "Alignment by embeddings · summary by local model {{model}}",
+      "heuristic": "Alignment by embeddings · template summary",
+      "heuristic_fallback": "Model failed — template summary"
+    },
+    "outcome": {
+      "ok": "complete",
+      "partial": "complete with limitations",
+      "insufficient_material": "not enough comparable articles",
+      "nothing_aligned": "no shared facts found",
+      "error": "failed"
+    },
+    "state": {
+      "queued": "queued",
+      "running": "running",
+      "succeeded": "done",
+      "failed": "failed",
+      "cancelled": "cancelled"
+    },
+    "stat": {
+      "agree": "shared facts that agree",
+      "differ": "shared facts that differ",
+      "single": "details in one article only"
+    },
+    "eventCheck": "Are these articles about the same event?",
+    "col": {
+      "article": "Article",
+      "source": "Source",
+      "date": "Published",
+      "event": "Same event?",
+      "window": "Time window",
+      "entities": "Shared names",
+      "result": "Result",
+      "decision": "Your decision"
+    },
+    "ev": {
+      "same_event": "same event",
+      "uncertain": "uncertain — check",
+      "different_event": "different event — excluded",
+      "too_little_text": "too little text — excluded"
+    },
+    "win": {
+      "inside": "inside",
+      "outside": "outside the window",
+      "unknown": "date unknown",
+      "no_window": "—"
+    },
+    "aligned": "Facts reported by more than one article",
+    "alignedHint": "matched across languages by meaning; original text shown",
+    "filter": {
+      "all": "All",
+      "differs": "Differ",
+      "agrees": "Agree"
+    },
+    "noneAligned": "No fact appears in more than one article.",
+    "agrees": "Agree",
+    "differs": "Differ",
+    "maybeUpdate": "Published on different days — may be an update rather than a contradiction.",
+    "notInArticle": "not in this article",
+    "single": "Details only one article includes",
+    "singleHint": "Ranked by how checkable they are (numbers, dates, names, attributed quotes). “Lead” = in the first quarter of the article.",
+    "onlyHere_one": "{{count}} detail only here",
+    "onlyHere_other": "{{count}} details only here",
+    "emphasis": "Lead: {{lead}} detail(s) only this article reports, {{shared}} shared · {{attributed}} attributed statements · {{numbers}} with numbers",
+    "lead": "lead",
+    "nothingOnly": "Nothing unique to this article.",
+    "limitations": "Limitations",
+    "limit": {
+      "different_event_excluded": "At least one article is about a different event and was excluded from the comparison.",
+      "uncertain_event_match": "At least one article may be about a different event — check the event table.",
+      "too_little_text": "At least one article has too little text to compare.",
+      "outside_window": "At least one article was published outside the chosen time window.",
+      "unknown_dates": "Some publication dates are unknown, so timing differences cannot be checked.",
+      "cross_language_alignment": "Articles are in different languages: facts are matched by meaning (multilingual embeddings), not by translation — check aligned pairs.",
+      "no_semantic_model": "The embedding model is unavailable — facts were matched by shared words only (weaker, same-language only).",
+      "possible_successive_updates": "Some differing facts come from articles published on different days — they may be successive updates.",
+      "omission_is_relative": "“Only in one article” refers to the selected texts, not to everything an outlet published.",
+      "user_event_decisions": "Some articles were included or excluded by your decision, not by the automatic event check."
+    },
+    "review": "Review notes",
+    "reviewedAt": "Reviewed {{when}}",
+    "notePlaceholder": "Your notes on this comparison (kept separate from the generated output)…",
+    "saveNote": "Save note",
+    "markReviewed": "Mark reviewed",
+    "stale": "An article in this comparison was deleted — the result is out of date.",
+    "msg": {
+      "queued": "Queued…",
+      "reading": "Reading articles…",
+      "facts": "Extracting facts…",
+      "aligning": "Aligning facts across articles…",
+      "summarising": "Writing the summary…",
+      "ok": "Done",
+      "partial": "Done, with limitations",
+      "insufficient_material": "Fewer than two articles are about this event.",
+      "nothing_aligned": "No shared facts found.",
+      "missingVersion": "An article is no longer available.",
+      "error": "The comparison failed. Try again.",
+      "cancelled": "Cancelled",
+      "interrupted": "This comparison was interrupted (the server stopped). Run it again."
+    },
+    "decide": {
+      "needed_one": "1 uncertain match to decide",
+      "needed_other": "{{count}} uncertain matches to decide",
+      "hint": "If the automatic check is wrong, decide per article: include it as the same event or exclude it. Rerunning creates a new comparison; this one is kept.",
+      "auto": "Automatic",
+      "include": "Same event: include",
+      "exclude": "Exclude",
+      "used": "compared",
+      "notUsed": "not compared",
+      "rerun": "Rerun with my decisions",
+      "basedOn": "This comparison was rerun with your event decisions."
+    }
+  },
+  "social": {
+    "history": "Previous searches",
+    "nEligible_one": "{{count}} eligible",
+    "nEligible_other": "{{count}} eligible",
+    "idle": "Search public posts about a claim, an event or a decision. Results stay private to this investigation.",
+    "enabled": "connected",
+    "reason": {
+      "missing_key": "API key missing",
+      "ok": "connected"
+    },
+    "keyHelp": "Set your twitterapi.io API key as an environment variable (never paste it in the app):",
+    "keyRestart": "Then restart the API (uvicorn) so it picks up the key.",
+    "spent": "Spent today",
+    "price": "Price",
+    "caps": "Caps per run",
+    "capsValue": "{{posts}} posts · {{calls}} calls",
+    "terms": "Third-party service, not affiliated with X. Public posts only. Collected posts are kept private to this investigation and not used to train models.",
+    "newSearch": "New social search",
+    "purposeLabel": "What is this search for?",
+    "purpose": {
+      "evidence": "Evidence leads",
+      "coverage": "Event coverage",
+      "reactions": "Reactions (F07)"
+    },
+    "purposeHint": {
+      "evidence": "Find posts that spread or discuss a claim (F05). Posts are leads — a post is not evidence until its source is verified.",
+      "coverage": "Find posts reporting an event, then import useful ones to compare them with articles (F06).",
+      "reactions": "Collect reactions to a decision, with replies as context (F07). Sentiment and stance analysis comes in stage 07."
+    },
+    "target": {
+      "evidence": "Claim",
+      "coverage": "Event",
+      "reactions": "Decision or issue"
+    },
+    "targetPlaceholder": {
+      "evidence": "The claim to look for…",
+      "coverage": "The event, e.g. fuel price increase December 2026",
+      "reactions": "e.g. The university's decision to make attendance compulsory"
+    },
+    "languages": "Languages",
+    "maxPosts": "Max posts",
+    "estimate": "Estimated cost at most ${{usd}} (15 credits per returned post, minimum per call).",
+    "queries": "Search queries",
+    "suggest": "Suggest queries",
+    "queriesAuto": "Leave empty to generate queries automatically, or click “Suggest queries” to review and edit them first.",
+    "queryN": "Query {{n}}",
+    "crossNote": "Built from names and numbers only — add words in this language for better results.",
+    "addQuery": "Add query",
+    "run": "Search",
+    "queriesUsed_one": "{{count}} query used",
+    "queriesUsed_other": "{{count}} queries used",
+    "reactionsNote": "These are reactions found by search: a sample, not public opinion. Missing posts do not mean there was no discussion.",
+    "posts": "Posts",
+    "postFilter": "Show posts",
+    "filter": {
+      "eligible": "Eligible ({{count}})",
+      "all": "All ({{count}})"
+    },
+    "context_one": "{{count}} reply collected as context",
+    "context_other": "{{count}} replies collected as context",
+    "noResults": "No posts matched these queries in the searched window. This does not mean nobody discussed it — try broader words or another language.",
+    "count": {
+      "retrieved": "retrieved",
+      "retweetsSkipped": "reposts skipped",
+      "duplicates": "copies",
+      "unrelated": "unrelated",
+      "eligible": "eligible",
+      "context": "replies (context)"
+    },
+    "cost": "estimated · {{calls}} API calls",
+    "capReached": "cap reached",
+    "verified": "verified badge",
+    "status": {
+      "eligible": "eligible",
+      "duplicate": "copy",
+      "unrelated": "unrelated",
+      "excluded": "excluded"
+    },
+    "why": {
+      "copied_text": "same text as {{of}}",
+      "low_relevance": "low relevance to the target",
+      "too_short": "too short"
+    },
+    "reply": "reply",
+    "quoted": "Quoting @{{who}} (not necessarily endorsing):",
+    "metricsTip": "Likes, reposts and replies — popularity is not evidence of accuracy.",
+    "openPost": "Open post",
+    "imported": "imported",
+    "role": "Role in the investigation",
+    "roleName": {
+      "claim_source": "Claim source / coverage",
+      "candidate_evidence": "Evidence lead",
+      "reaction": "Reaction"
+    },
+    "import": "Import",
+    "outcome": {
+      "ok": "complete",
+      "partial": "partial",
+      "no_results": "no results",
+      "unavailable": "unavailable",
+      "error": "failed"
+    },
+    "msg": {
+      "queued": "Queued…",
+      "searching": "Searching…",
+      "filtering": "Removing copies and unrelated posts…",
+      "ok": "Done",
+      "partial": "Some queries failed — results are partial.",
+      "no_results": "No posts found.",
+      "missing_key": "The connector has no API key. Set TWITTERAPI_IO_KEY and restart the API. The rest of the investigation keeps working.",
+      "unauthorized": "The API key was rejected by twitterapi.io.",
+      "no_credits": "The twitterapi.io account has no credits left.",
+      "budget": "Today's spending cap is reached (PLATFORM_SOCIAL_DAILY_USD). No calls were made.",
+      "rate_limited": "Rate limited by the provider — try again in a minute.",
+      "network": "Could not reach twitterapi.io.",
+      "provider_error": "The provider returned an error.",
+      "internal": "Internal error — the search was stopped.",
+      "cancelled": "Cancelled",
+      "interrupted": "This search was interrupted (the server stopped). Run it again."
+    },
+    "reactionsLink": "For sentiment, stance and reasons, use the Reactions tab: it collects and analyses in one step."
+  },
+  "reactions": {
+    "history": "Analyses",
+    "revN": "rev. {{n}}",
+    "staleShort": "decision changed",
+    "notice": "Results describe a sample: the posts one source returned for your queries and dates. They are not public opinion, and copies are counted once.",
+    "idle": "Describe a decision and collect reactions to see sentiment, stance and reasons.",
+    "new": "New reaction analysis",
+    "run": "Collect and analyse",
+    "cancel": "Cancel",
+    "generated": "Model output",
+    "reanalyse": "Re-analyse with the current decision",
+    "stale": "The decision was edited after this analysis. Re-analysing reuses the same posts (no new cost).",
+    "sampleNote": "Sample of {{n}} posts from {{source}}, window {{window}}. Shares describe this sample only.",
+    "noWindow": "not set",
+    "inadequate": "Only {{n}} posts have a stance (at least {{min}} needed). Counts are shown, but percentages would be misleading.",
+    "estimate": "Worst case: {{posts}} posts (including replies), about ${{usd}} and {{minutes}} min of local classification.",
+    "models": {
+      "title": "Sources and models",
+      "source": "Posts",
+      "sentiment": "Sentiment",
+      "stance": "Stance",
+      "spent": "Spent today: ${{spent}} of ${{cap}}"
+    },
+    "target": {
+      "pick": "Decision",
+      "new": "New decision…",
+      "decision": "Decision people react to",
+      "decisionPh": "e.g. The government raises fuel prices by 25% from December 2026",
+      "decisionHint": "Stance is judged against this exact wording. Whether the decision is real is a separate question (use Assessment).",
+      "context": "Context (optional)",
+      "contextPh": "Country, date, who decided",
+      "entities": "Key names (optional, comma separated)",
+      "entitiesPh": "Ministry of Petroleum, Egypt",
+      "willRevise": "Running saves your edit as revision {{n}} of this decision."
+    },
+    "outcome": {
+      "ok": "Done",
+      "partial": "Partly done",
+      "inadequate_data": "Too few posts",
+      "no_posts": "No usable posts",
+      "collection_unavailable": "Source unavailable",
+      "models_unavailable": "Models unavailable",
+      "error": "Failed"
+    },
+    "state": {
+      "queued": "Queued",
+      "waiting": "Collecting",
+      "running": "Classifying",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "msg": {
+      "queued": "Waiting to start…",
+      "collecting": "Collecting posts…",
+      "sentiment": "Reading sentiment…",
+      "stance": "Judging stance toward the decision…",
+      "reasons": "Grouping reasons…",
+      "ok": "Analysis complete.",
+      "partial": "Analysis finished with problems (see details below).",
+      "inadequate_data": "Analysis finished, but the sample is too small for percentages.",
+      "no_posts": "The collection returned no usable posts for this decision.",
+      "collection_unavailable": "Posts could not be collected (check the key and the daily budget on the Social tab).",
+      "models_unavailable": "Neither the sentiment model nor the local LLM is available, so posts were collected but not classified.",
+      "collectionLost": "The collection run disappeared before it finished.",
+      "cancelled": "Cancelled.",
+      "error": "The analysis failed.",
+      "interrupted": "This analysis was interrupted (the server stopped). Re-analyse the collection."
+    },
+    "counts": {
+      "title": "What was counted",
+      "reconciled": "Counts add up",
+      "notReconciled": "Counts do not add up",
+      "retrieved": "retrieved",
+      "copies": "retweets and copies",
+      "dropped": "unrelated or too short",
+      "eligible": "analysed",
+      "stanceClassified": "with a stance",
+      "uncertain": "model unsure",
+      "offTarget": "about something else",
+      "notClassified": "not classified",
+      "sentimentLine": "Sentiment: {{classified}} classified, {{uncertain}} unsure, {{unavailable}} unavailable."
+    },
+    "stanceTitle": "Stance toward the decision",
+    "stanceHint": "Does the author support or oppose this decision? Unsure posts are not counted here.",
+    "sentimentTitle": "Sentiment",
+    "sentimentHint": "The tone of the post, whatever its position.",
+    "denominator": "Out of {{n}} posts with a label.",
+    "modelSaid": "Before reviewer corrections",
+    "modelShort": "model:",
+    "stance": {
+      "support": "Supports",
+      "oppose": "Opposes",
+      "no_clear_position": "No clear position",
+      "uncertain": "Model unsure",
+      "off_target": "Not about this decision"
+    },
+    "sentiment": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative",
+      "mixed": "Mixed",
+      "uncertain": "Unsure"
+    },
+    "status": {
+      "classified": "Classified",
+      "uncertain": "Unsure",
+      "off_target": "Off target",
+      "failed": "Failed",
+      "skipped_cap": "Over the cap",
+      "unavailable": "Not classified"
+    },
+    "abstain": {
+      "low_confidence": "low confidence",
+      "model_cannot_tell": "the model could not tell",
+      "missing_context": "the post it replies to is missing",
+      "sarcasm_unclear": "possible sarcasm"
+    },
+    "flag": {
+      "conditional": "conditional",
+      "sarcasm": "sarcasm",
+      "question": "question",
+      "missingParent": "missing parent",
+      "reasonNotGrounded": "a stated reason was dropped (not in the post)"
+    },
+    "cross": {
+      "title": "Tone and position together",
+      "hint": "Highlighted cells are where tone and position disagree, such as negative posts that still support the decision.",
+      "sentiment": "Sentiment ↓ / stance →"
+    },
+    "reasons": {
+      "title": "Reasons people give",
+      "hint": "Grouped by meaning from the {{n}} posts that support or oppose. A post can give two reasons, so percentages can add up to more than 100%.",
+      "posts_one": "1 post",
+      "posts_other": "{{count}} posts",
+      "alsoPhrased": "also phrased as:"
+    },
+    "posts": {
+      "title": "Posts",
+      "hint": "Each post with its labels. Correct a label if it is wrong: the model's label is kept and the charts use yours.",
+      "all": "All",
+      "reviewed": "corrected",
+      "reply": "reply",
+      "open": "Open post",
+      "replyingTo": "Replying to:",
+      "missingParent": "This is a reply, but the post it answers was not collected.",
+      "quoted": "Quoting @{{author}}:",
+      "stance": "Stance",
+      "sentiment": "Sentiment",
+      "reasons": "Reasons:",
+      "modelSaid": "{{field}} by the model: {{label}}.",
+      "correct": "Correct labels",
+      "useModel": "Use the model's label",
+      "note": "Why (optional)"
+    },
+    "details": {
+      "title": "Run details",
+      "sentimentModel": "Sentiment model",
+      "stanceModel": "Stance model",
+      "none": "not used",
+      "thresholds": "Rules",
+      "timing": "Work",
+      "timingValue": "{{calls}} stance calls, {{avg}} s each, {{failures}} failed; sentiment in {{sentMs}} ms",
+      "cost": "Collection cost",
+      "queries": "Queries",
+      "rawCollection": "See the raw collection",
+      "delete": "Delete collected posts",
+      "deleteConfirm": "Click again to delete",
+      "deleteHint": "Deleting removes the collected posts and every analysis, label and correction made from them. Posts you imported as documents stay."
+    },
+    "err": {
+      "decision_required": "Write the decision first.",
+      "revision_conflict": "This decision was edited elsewhere. Reload and try again."
     }
   }
 }

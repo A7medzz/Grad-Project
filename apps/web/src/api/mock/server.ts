@@ -2,6 +2,8 @@
 import type {
   Claim, ClaimPatch, ClaimRevision, ContextSlots, DocumentVersion, FactCheckMatch, GeneratorStatus, Investigation, Job, Passage,
   DatabaseStats, PriorCheckRun, SearchFilters, SearchResponse, SlotOverrides, SubmitInput, SummaryRun,
+  AssessmentRun, ComparisonRun, Conclusion, HumanLabel, SocialConnector, SocialQuery, SocialRun, SocialSearchInput,
+  ComparisonInput, ReactionAnalysis, ReactionCollectionInput, ReactionModels, ReactionTarget,
 } from '../types'
 import * as db from './data'
 import { compareSlots, detectLanguage, expandQuery, extractSlots, normalize, overlapScore, splitPassages, tokenize } from './nlp'
@@ -271,4 +273,33 @@ export const mockApi = {
   async listClaimRevisions(_id: string, _claimId: string): Promise<ClaimRevision[]> { return [] },
   async runPriorChecks(_id: string, _claimId: string, _revision: number): Promise<PriorCheckRun> { throw new ApiError(501, 'needs_backend') },
   async listPriorCheckRuns(_id: string, _claimId: string): Promise<PriorCheckRun[]> { return [] },
+
+  // F05/F06/social need the database, the embedding model and (for social) the provider key.
+  async startAssessment(_id: string, _claimId: string, _revision: number, _questions?: string[], _reviewQuestions = false): Promise<AssessmentRun> { throw new ApiError(501, 'needs_backend') },
+  async resumeAssessment(_id: string, _runId: string, _revision: number, _questions: string[]): Promise<AssessmentRun> { throw new ApiError(501, 'needs_backend') },
+  async listAssessments(_id: string, _claimId: string): Promise<AssessmentRun[]> { return [] },
+  async cancelAssessment(_id: string, _runId: string): Promise<AssessmentRun> { throw new ApiError(501, 'needs_backend') },
+  async decideEvidence(_id: string, _runId: string, _evidenceId: string, _decision: 'accepted' | 'rejected' | null): Promise<AssessmentRun> { throw new ApiError(501, 'needs_backend') },
+  async addConclusion(_id: string, _claimId: string, _body: { revision: number; runId: string | null; label: HumanLabel; rationale: string; reviewer?: string }): Promise<Conclusion> { throw new ApiError(501, 'needs_backend') },
+  async listConclusions(_id: string, _claimId: string): Promise<Conclusion[]> { return [] },
+  async startComparison(_id: string, _body: ComparisonInput): Promise<ComparisonRun> { throw new ApiError(501, 'needs_backend') },
+  async listComparisons(_id: string): Promise<ComparisonRun[]> { return [] },
+  async getComparison(_id: string, _runId: string): Promise<ComparisonRun> { throw new ApiError(501, 'needs_backend') },
+  async noteComparison(_id: string, _runId: string, _note: string, _reviewed: boolean): Promise<ComparisonRun> { throw new ApiError(501, 'needs_backend') },
+  async socialConnectors(): Promise<{ connectors: SocialConnector[]; spentTodayUsd: number; dailyCapUsd: number }> { return { connectors: [], spentTodayUsd: 0, dailyCapUsd: 0 } },
+  async planSocialQueries(_text: string, _purpose: string, _languages: Array<'ar' | 'en'>, _since?: string | null, _until?: string | null): Promise<SocialQuery[]> { return [] },
+  async startSocialSearch(_id: string, _body: SocialSearchInput): Promise<SocialRun> { throw new ApiError(501, 'needs_backend') },
+  async listSocialSearches(_id: string, _purpose?: string): Promise<SocialRun[]> { return [] },
+  async getSocialSearch(_id: string, _runId: string): Promise<SocialRun> { throw new ApiError(501, 'needs_backend') },
+  async importSocialPost(_id: string, _runId: string, _postId: string, _role: string): Promise<DocumentVersion> { throw new ApiError(501, 'needs_backend') },
+  async deleteSocialSearch(_id: string, _runId: string): Promise<{ deleted: string; posts: number; analyses: number }> { throw new ApiError(501, 'needs_backend') },
+  // F07 needs the backend: the provider key, the sentiment model and the local LLM.
+  async reactionModels(): Promise<ReactionModels> { throw new ApiError(501, 'needs_backend') },
+  async listReactionTargets(_id: string): Promise<ReactionTarget[]> { return [] },
+  async startReactionCollection(_id: string, _body: ReactionCollectionInput): Promise<{ target: ReactionTarget; collection: SocialRun; analysis: ReactionAnalysis }> { throw new ApiError(501, 'needs_backend') },
+  async listReactionAnalyses(_id: string): Promise<ReactionAnalysis[]> { return [] },
+  async getReactionAnalysis(_id: string, _analysisId: string): Promise<ReactionAnalysis> { throw new ApiError(501, 'needs_backend') },
+  async reanalyseReactions(_id: string, _targetId: string, _collectionRunId: string): Promise<ReactionAnalysis> { throw new ApiError(501, 'needs_backend') },
+  async cancelReactionAnalysis(_id: string, _analysisId: string): Promise<ReactionAnalysis> { throw new ApiError(501, 'needs_backend') },
+  async reviewReaction(_id: string, _analysisId: string, _postId: string, _field: 'sentiment' | 'stance', _label: string | null, _note: string): Promise<ReactionAnalysis> { throw new ApiError(501, 'needs_backend') },
 }

@@ -11,6 +11,10 @@ const TABS = [
   { path: 'search', key: 'tabs.search', feature: 'F01' },
   { path: 'claims', key: 'tabs.claims', feature: 'F03' },
   { path: 'prior-checks', key: 'tabs.priorChecks', feature: 'F04' },
+  { path: 'assessment', key: 'tabs.assessment', feature: 'F05' },
+  { path: 'compare', key: 'tabs.compare', feature: 'F06' },
+  { path: 'reactions', key: 'tabs.reactions', feature: 'F07' },
+  { path: 'social', key: 'tabs.social', feature: 'F05–F07' },
 ] as const
 
 export function InvestigationLayout() {

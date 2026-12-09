@@ -21,3 +21,6 @@ dist/
 !logs/**/*.log
 .env
 .env.local
+
+# Collected social posts exported for annotation (eval/run_reactions_eval.py): never committed
+eval/data/

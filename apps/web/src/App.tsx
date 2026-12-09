@@ -5,10 +5,14 @@ import { API_BASE, usingMock } from './api/client'
 import { useInvestigations, useStats } from './api/hooks'
 import { InvestigationLayout } from './components/layout/InvestigationLayout'
 import { Sidebar } from './components/layout/Sidebar'
+import { AssessmentPage } from './features/assessment/AssessmentPage'
 import { ClaimsPage } from './features/claims/ClaimsPage'
+import { ComparePage } from './features/compare/ComparePage'
 import { PriorChecksPage } from './features/factchecks/PriorChecksPage'
 import { DocumentsPage } from './features/intake/DocumentsPage'
 import { SearchPage } from './features/search/SearchPage'
+import { ReactionsPage } from './features/reactions/ReactionsPage'
+import { SocialPage } from './features/social/SocialPage'
 
 function StatusBanner() {
   const { t } = useTranslation()
@@ -46,6 +50,10 @@ export default function App() {
             <Route path="search" element={<SearchPage />} />
             <Route path="claims" element={<ClaimsPage />} />
             <Route path="prior-checks" element={<PriorChecksPage />} />
+            <Route path="assessment" element={<AssessmentPage />} />
+            <Route path="compare" element={<ComparePage />} />
+            <Route path="reactions" element={<ReactionsPage />} />
+            <Route path="social" element={<SocialPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
