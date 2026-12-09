@@ -16,3 +16,6 @@ sentence-transformers==6.2.0
 transformers==5.17.0
 torch==2.14.0
 huggingface_hub
+# F07 sentiment baseline (cardiffnlp/twitter-xlm-roberta-base-sentiment, ~1.1 GB, downloaded on first use): its tokenizer needs these.
+sentencepiece==0.2.3
+protobuf==7.37.0

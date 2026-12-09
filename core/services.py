@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from . import intake, store
-from .nlp import compare_slots, extract_slots, match_kind, tokenize, verdict_label
+from .nlp import RELATIONS, compare_slots, extract_slots, match_kind, match_relation, tokenize, verdict_label
 from .retrieval import STOPWORDS, VEC_DIR, DenseIndex, embed, fts_query, rrf
 
 # Fact-check gate, calibrated on SemEval dev + AraFacts (eval report, 305 correct / 3,955 wrong candidates):
@@ -247,16 +247,21 @@ def search_fact_checks(conn, claim: str, slots: dict | None, k: int = 10) -> lis
         seen_urls.add(key)
         theirs = extract_slots(r["claim"])
         comparison = compare_slots(ours, theirs)
+        overlap = shared / max(1, len(qterms))
         out.append({
             "factCheck": {"id": r["id"], "claim": r["claim"], "claimEn": r["claim_en"], "language": r["language"], "publisher": r["publisher"] or "",
                           "publishedAt": r["published_at"], "claimDate": r["claim_date"], "verdictOriginal": r["verdict_original"] or "",
                           "verdictLabel": verdict_label(r["verdict_original"]),
                           "url": r["url"] or "", "dataset": r["dataset"], "slots": theirs},
-            "kind": match_kind(comparison, cos.get(rid), shared / max(1, len(qterms))), "comparison": comparison,
-            "similarity": round(cos[rid], 3) if rid in cos else None,
+            "kind": match_kind(comparison, cos.get(rid), overlap), "relation": match_relation(comparison, cos.get(rid), overlap),
+            "comparison": comparison, "similarity": round(cos[rid], 3) if rid in cos else None,
+            "termOverlap": round(overlap, 2),
         })
         if len(out) >= k:
             break
+    # Most useful first: same claim → changed details → same topic → loose; retrieval order within a group.
+    order = {r: i for i, r in enumerate(RELATIONS)}
+    out.sort(key=lambda m: order[m["relation"]])
     return out
 
 
@@ -445,7 +450,8 @@ def run_job(job_id: str) -> None:
         _set_job(conn, job_id, state="failed", progress=0, outcome="source_error", message_key="jobs.msg.internal")
 
 
-def _store_extraction(conn, inv_id: str, ex: intake.Extraction, origin: str, file_name: str | None, file_key: str | None) -> str:
+def _store_extraction(conn, inv_id: str, ex: intake.Extraction, origin: str, file_name: str | None, file_key: str | None,
+                      role: str = "claim_source", dataset: str | None = None) -> str:
     digest = hashlib.sha1(ex.original_text.encode("utf-8")).hexdigest()
     dup = conn.execute("SELECT id FROM documents WHERE investigation_id = ? AND content_hash = ?", (inv_id, digest)).fetchone()
     if dup:
@@ -454,9 +460,9 @@ def _store_extraction(conn, inv_id: str, ex: intake.Extraction, origin: str, fil
     conn.execute(
         "INSERT INTO documents(id, document_id, investigation_id, title, outlet, source_role, origin, language, canonical_url, file_name,"
         " file_key, page_count, published_at, retrieved_at, version, original_text, dataset, content_hash)"
-        " VALUES (?,?,?,?,?,'claim_source',?,?,?,?,?,?,?,?,1,?,NULL,?)",
-        (vid, f"doc-{uuid.uuid4().hex[:12]}", inv_id, ex.title, ex.outlet, origin, ex.language, ex.canonical_url, file_name, file_key,
-         ex.page_count, ex.published_at, store.now(), ex.original_text, digest))
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)",
+        (vid, f"doc-{uuid.uuid4().hex[:12]}", inv_id, ex.title, ex.outlet, role, origin, ex.language, ex.canonical_url, file_name, file_key,
+         ex.page_count, ex.published_at, store.now(), ex.original_text, dataset, digest))
     title_tokens = store.fts_text(tokenize(ex.title))
     added = []
     for i, p in enumerate(ex.passages, start=1):
@@ -474,3 +480,36 @@ def _store_extraction(conn, inv_id: str, ex: intake.Extraction, origin: str, fil
     except Exception:
         pass  # keyword search still covers the document; vectors can be rebuilt later
     return vid
+
+
+# =============================================================== social posts → investigation documents
+SOCIAL_ROLES = ("claim_source", "candidate_evidence", "reaction")
+
+
+def import_social_post(conn, inv_id: str, run_id: str, post_id: str, role: str) -> dict:
+    """Store one collected post as a private, citable document version of this investigation (F05 evidence lead,
+    F06 coverage item, F07 reaction example). The post text is kept verbatim; the dataset field records the
+    connector so it is never mistaken for a fetched news article."""
+    from . import social
+    get_investigation_row(conn, inv_id)
+    if role not in SOCIAL_ROLES:
+        raise ValueError("invalid_role")
+    try:
+        p = social.get_post(conn, inv_id, run_id, post_id)
+    except LookupError as e:
+        raise NotFound(post_id) from e
+    if p["imported_version_id"] and conn.execute("SELECT 1 FROM documents WHERE id = ?", (p["imported_version_id"],)).fetchone():
+        return document_json(conn.execute("SELECT * FROM documents WHERE id = ?", (p["imported_version_id"],)).fetchone())
+    author = json.loads(p["author_json"])
+    handle = author.get("handle") or "unknown"
+    text = p["text"]
+    if p["quoted_json"]:  # keep the quoted post visibly separate: quoting is not endorsing
+        q = json.loads(p["quoted_json"])
+        text += f"\n\n[quoted @{q.get('author') or '?'}] {q.get('text') or ''}"
+    ex = intake.Extraction(title=f"@{handle}: {p['text'][:70]}", outlet=f"X @{handle}", language=p["language"], original_text=text,
+                           passages=[{**x, "page": None} for x in intake.split_passages(text)],
+                           canonical_url=p["url"], published_at=(p["created_at"] or "")[:10] or None)
+    vid = _store_extraction(conn, inv_id, ex, "url_fetch", None, None, role=role, dataset=f"social:{p['platform']}")
+    vid = vid[4:] if vid.startswith("dup:") else vid
+    social.mark_imported(conn, run_id, post_id, vid)
+    return document_json(conn.execute("SELECT * FROM documents WHERE id = ?", (vid,)).fetchone())

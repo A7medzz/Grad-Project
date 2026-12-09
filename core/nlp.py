@@ -353,6 +353,33 @@ def match_kind(comparison: list[dict], similarity: float | None = None, overlap:
     return "related_different"
 
 
+# What the user is shown. `match_kind` stays the binary decision (stored runs, eval); `relation` splits
+# "related — different claim" into the three cases users could not tell apart in one table:
+#   same_claim          — the publisher's verdict is about this claim (still historical, still to be read)
+#   different_details   — same story, but a date/number/place/negation/hedge was replaced: do NOT reuse
+#   same_topic          — on topic, no contradiction, but not enough shared detail to call it the same claim
+#   loosely_related     — shares a few words only; background at best (cosine below the topical floor)
+RELATIONS = ("same_claim", "different_details", "same_topic", "loosely_related")
+
+
+def on_topic(similarity: float | None, overlap: float | None) -> bool:
+    if similarity is not None:
+        return similarity >= SAME_CLAIM_MIN_TOPIC_COSINE
+    if overlap is not None:
+        return overlap >= SAME_CLAIM_MIN_TOPIC_OVERLAP
+    return True
+
+
+def match_relation(comparison: list[dict], similarity: float | None = None, overlap: float | None = None) -> str:
+    if match_kind(comparison, similarity, overlap) == "same_claim":
+        return "same_claim"
+    if not on_topic(similarity, overlap):
+        return "loosely_related"
+    if any(c["status"] == "differs" for c in comparison):
+        return "different_details"
+    return "same_topic"
+
+
 # ------------------------------------------------------------------ publisher verdicts → internal labels
 # The publisher's own wording is always shown and stored unchanged; this mapping is a separate, internal
 # label used only for filtering and statistics. Unmapped wording stays 'other' — never guessed.

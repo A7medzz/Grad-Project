@@ -3,8 +3,8 @@
 An Arabic–English investigation platform for journalists and fact-checkers, with a simplified experience for the general public.
 
 **Project root:** this folder, currently named `testing/`  
-**Stage:** P1–P3 in progress — F01/F02/F04 on `feature/p1-workspace-datasets`; F03 and completed F04 on `feature/p3-claims-f03-f04`  
-**Application implementation:** F02 intake, F01 bilingual search, F03 summaries & editable claims and F04 previous checks implemented and tested on the provided datasets (see [Build report](docs/implementation/build-report.md) and [F03/F04 report](docs/implementation/f03-f04-report.md))  
+**Stage:** P1–P5 in progress — F01–F04 merged into `main`; F05, F06 and F07 on `feature/p4-f05-f06-f07` (built and tested, not yet validated)  
+**Application implementation:** F02 intake, F01 bilingual search, F03 summaries & editable claims, F04 previous checks, F05 assessment with human review, F06 coverage comparison and F07 audience reactions implemented and tested (see [Build report](docs/implementation/build-report.md), [F03/F04 report](docs/implementation/f03-f04-report.md) and [F05–F07 report](docs/implementation/f05-f07-report.md))  
 **Plan version:** 1.1 — 29 November 2026
 
 ## Start Here
@@ -19,6 +19,7 @@ An Arabic–English investigation platform for journalists and fact-checkers, wi
 | [Documentation map](docs/README.md) | Reading order, naming conventions, and maintenance rules |
 | [Build report](docs/implementation/build-report.md) | What is implemented, how to install, run and test it, measured results |
 | [F03/F04 report](docs/implementation/f03-f04-report.md) | Summaries, editable claims with revisions, grounding validator, context-aware previous-check matching, measured results |
+| [F05–F07 report](docs/implementation/f05-f07-report.md) | Assessment and human review, coverage comparison, audience reactions; how to run, measured results, open validation work |
 | [UI design](docs/design/README.md) | Figma screens for the implemented workspace |
 
 ## Main Capabilities

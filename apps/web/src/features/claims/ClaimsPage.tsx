@@ -1,7 +1,7 @@
 // F03 — grounded summaries and editable claims; F04 per claim (saved previous-check runs, stale after edits).
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError, usingMock } from '../../api/client'
 import {
   useCancelSummaryRun, useClaimRevisions, useClaims, useCreateClaim, useDocuments, useGenerator, usePassages,
@@ -12,7 +12,7 @@ import { Badge, Button, Card, Segmented, Spinner } from '../../components/ui'
 import type { Tone } from '../../components/ui'
 import { Icon } from '../../components/ui/Icon'
 import { formatDateTime } from '../../lib/format'
-import { MatchCard } from '../factchecks/PriorChecksPage'
+import { PriorMatchList } from '../factchecks/PriorMatches'
 
 type Filter = 'all' | ClaimStatus
 const STATUS_TONE: Record<ClaimStatus, Tone> = { proposed: 'ai', selected: 'success', rejected: 'neutral' }
@@ -293,6 +293,9 @@ function ClaimCard({ claim, investigationId }: { claim: Claim; investigationId: 
         <Button className="ms-auto" disabled={prior.isPending} onClick={() => prior.mutate(claim.revision, { onSuccess: () => setPanel('prior') })}>
           {prior.isPending ? <Spinner /> : <Icon name="search" size={14} />}{t('claims.action.prior')}
         </Button>
+        <Link to={`../assessment?claim=${claim.id}`} className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3.5 py-2 text-[13px] font-medium hover:bg-surface-muted">
+          <Icon name="sparkle" size={14} />{t('claims.action.assess')}
+        </Link>
       </div>
       {!editing && conflict && <p role="alert" className="text-xs text-danger">{t('claims.edit.conflict')}</p>}
 
@@ -362,13 +365,7 @@ function PriorResults({ investigationId, claimId, lng }: { investigationId: stri
   return (
     <div className="flex flex-col gap-2.5">
       {run.stale && <p className="rounded-sm bg-warning-soft p-2.5 text-xs text-warning">{t('claims.prior.staleHint', { rev: run.claimRevision })}</p>}
-      {run.outcome === 'no_match' && (
-        <Card className="border-dashed p-3.5">
-          <p className="text-[13px] font-medium">{t('prior.empty')}</p>
-          <p className="mt-1 text-xs text-ink-muted">{t('prior.emptyHint')}</p>
-        </Card>
-      )}
-      {run.matches.map((m) => <MatchCard key={m.factCheck.id} match={m} lng={lng} />)}
+      <PriorMatchList key={run.id} matches={run.matches} lng={lng} />
       {data.length > 1 && <p className="text-[11px] text-ink-muted">{t('claims.prior.earlier', { count: data.length - 1 })}</p>}
     </div>
   )

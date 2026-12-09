@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, usingMock } from '../../api/client'
 import { useCreateClaim, useDetectedSlots, useFactCheckSearch, useFactCheckSearchOverrides } from '../../api/hooks'
-import type { ContextSlots, FactCheckMatch, SlotOverrides } from '../../api/types'
-import { Badge, Button, Card, Segmented, Spinner } from '../../components/ui'
+import type { ContextSlots, SlotOverrides } from '../../api/types'
+import { Badge, Button, Card, Spinner } from '../../components/ui'
 import { Icon } from '../../components/ui/Icon'
-import { formatDate } from '../../lib/format'
+import { PriorMatchList } from './PriorMatches'
+import { RELATIONS } from './relations'
 
-type Filter = 'all' | 'same_claim' | 'related_different'
 const SLOT_KEYS = ['date', 'quantity', 'entity', 'negation', 'modality'] as const
 // Claims from the loaded archives: an exact AraFacts claim, the same claim with a changed
 // number (should become "related — different claim"), and an English AVeriTeC claim.
@@ -41,7 +41,6 @@ export function PriorChecksPage() {
   const [overrides, setOverrides] = useState<Partial<ContextSlots>>({})
   const slots: ContextSlots = { ...detected, ...overrides }
   const [editing, setEditing] = useState(false)
-  const [filter, setFilter] = useState<Filter>('all')
   const legacy = useFactCheckSearch()
   const withOverrides = useFactCheckSearchOverrides()
   const find = usingMock ? legacy : withOverrides
@@ -50,7 +49,6 @@ export function PriorChecksPage() {
     : withOverrides.mutate({ claim, overrides: overrides as SlotOverrides })
   const save = useCreateClaim(investigationId)
 
-  const matches = (find.data ?? []).filter((m) => filter === 'all' || m.kind === filter)
   const slotValue = (k: (typeof SLOT_KEYS)[number]) => {
     const v = slots[k]
     if (k === 'negation') return v ? t('prior.yes') : t('prior.no')
@@ -128,23 +126,12 @@ export function PriorChecksPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-base font-semibold">{t('prior.title')}</h2>
           {find.data && <span className="text-[13px] text-ink-muted">{t('prior.count', { count: find.data.length })}</span>}
-          <span className="ms-auto">
-            <Segmented<Filter>
-              label={t('prior.filterLabel')}
-              value={filter}
-              onChange={setFilter}
-              options={[
-                { value: 'all', label: t('prior.filter.all') },
-                { value: 'same_claim', label: t('prior.filter.same') },
-                { value: 'related_different', label: t('prior.filter.related') },
-              ]}
-            />
-          </span>
         </div>
 
         {!find.data && !find.isPending && (
           <Card className="border-dashed p-6">
             <p className="text-[13px] text-ink-muted">{t('prior.idle')}</p>
+            <PriorLegend />
             <p className="mt-4 text-xs font-medium text-ink-muted">{t('search.tryExamples')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {CLAIM_EXAMPLES.map((ex) => (
@@ -156,88 +143,25 @@ export function PriorChecksPage() {
             </div>
           </Card>
         )}
+        {find.isPending && <p className="flex items-center gap-2 text-xs text-ink-muted"><Spinner />{t('pm.searching')}</p>}
         {find.isError && <p role="alert" className="text-xs text-danger">{t('common.error')}</p>}
-        {find.data?.length === 0 && (
-          <Card className="border-dashed p-4">
-            <p className="text-[13px] font-medium">{t('prior.empty')}</p>
-            <p className="mt-1 text-xs text-ink-muted">{t('prior.emptyHint')}</p>
-          </Card>
-        )}
-        {matches.map((m) => <MatchCard key={m.factCheck.id} match={m} lng={lng} />)}
+        {find.data && !find.isPending && <PriorMatchList key={find.submittedAt} matches={find.data} lng={lng} />}
       </section>
     </div>
   )
 }
 
-export function MatchCard({ match, lng }: { match: FactCheckMatch; lng: string }) {
+/** What the four result groups mean — shown before the first search. */
+function PriorLegend() {
   const { t } = useTranslation()
-  const f = match.factCheck
-  const same = match.kind === 'same_claim'
-  const differs = match.comparison.filter((c) => c.status === 'differs').map((c) => t(`prior.slot.${c.slot}`))
-  const cell = (slot: string, v: string) => {
-    if (slot === 'negation') return t(`prior.${v}`)
-    if (slot === 'modality') return t(`prior.modality.${v}`)
-    // "--MM-DD" = day and month without a year (server format) → shown as DD/MM, always left-to-right.
-    if (slot === 'date' && v.startsWith('--')) return <bdi dir="ltr">{v.slice(2).split('-').reverse().join('/')}</bdi>
-    if (slot === 'date') return <bdi dir="ltr">{v}</bdi>
-    return v
-  }
   return (
-    <Card className="flex flex-col gap-3 p-4.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={same ? 'success' : 'warning'}>{t(`prior.kind.${match.kind}`)}</Badge>
-        {f.dataset && <Badge>{f.dataset}</Badge>}
-        {match.similarity != null && <span className="font-mono text-[11px] text-ink-muted" title={t('search.semanticTip')}>{t('prior.similarity', { s: match.similarity.toFixed(2) })}</span>}
-        <span className="ms-auto text-xs text-ink-muted">
-          <bdi>{f.publisher || t('viewer.unknown')}</bdi> ·{' '}
-          {f.publishedAt ? formatDate(f.publishedAt, lng) : f.claimDate ? t('prior.claimDate', { date: formatDate(f.claimDate, lng) }) : t('search.dateUnknown')}
-        </span>
-      </div>
-      <p className="source-text text-[15px] font-medium" dir={f.language === 'ar' ? 'rtl' : 'ltr'}>{f.claim}</p>
-      {f.claimEn && f.claimEn !== f.claim && (
-        <p className="text-xs text-ink-muted" dir="ltr"><span className="font-medium">{t('prior.translation')}</span> {f.claimEn}</p>
-      )}
-      <div className="flex items-center gap-2 text-xs text-ink-muted">
-        {t('prior.verdict')}
-        {f.verdictOriginal ? <Badge><bdi>{f.verdictOriginal}</bdi></Badge> : <span className="italic">{t('prior.noVerdict')}</span>}
-        {f.verdictLabel && (
-          <span className="ms-auto font-mono text-[10px]" title={t('prior.labelTip')}>{t('prior.internalLabel', { label: t(`prior.label.${f.verdictLabel}`) })}</span>
-        )}
-      </div>
-      <div className="overflow-hidden rounded-sm border border-line">
-        <table className="w-full text-xs">
-          <thead className="bg-surface-muted text-ink-muted">
-            <tr>
-              {(['slot', 'ours', 'theirs', 'result'] as const).map((h) => <th key={h} scope="col" className="px-3 py-2 text-start font-medium">{t(`prior.table.${h}`)}</th>)}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {match.comparison.map((c) => (
-              <tr key={c.slot}>
-                <th scope="row" className="px-3 py-2 text-start font-medium">{t(`prior.slot.${c.slot}`)}</th>
-                <td className="px-3 py-2" dir="auto">{cell(c.slot, c.ours)}</td>
-                <td className="px-3 py-2" dir="auto">{cell(c.slot, c.theirs)}</td>
-                <td className="px-3 py-1.5">
-                  <Badge tone={c.status === 'match' ? 'success' : c.status === 'differs' ? 'danger' : 'neutral'}>{t(`prior.status.${c.status}`)}</Badge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!same && differs.length > 0 && (
-        <p className="flex items-center gap-2 rounded-sm bg-warning-soft p-2.5 text-xs text-warning">
-          <Icon name="info" size={14} />
-          {t('prior.warnReuse', { slots: differs.join(lng === 'ar' ? '، ' : ', ') })}
-        </p>
-      )}
-      {f.url && (
-        <div className="flex justify-end">
-          <a href={f.url} target="_blank" rel="noreferrer noopener" className="rounded-sm px-3.5 py-2 text-[13px] font-medium text-primary hover:bg-primary-soft">
-            {t('prior.openSource')} ↗
-          </a>
+    <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
+      {RELATIONS.map((r) => (
+        <div key={r} className="rounded-sm border border-line bg-surface p-2.5">
+          <dt className="font-semibold">{t(`pm.rel.${r}.title`)}</dt>
+          <dd className="mt-0.5 text-ink-muted">{t(`pm.rel.${r}.explain`)}</dd>
         </div>
-      )}
-    </Card>
+      ))}
+    </dl>
   )
 }

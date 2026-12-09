@@ -1,0 +1,324 @@
+{
+ "date": "2026-12-09 02:09",
+ "partA": {
+  "unchanged": {
+   "cases": 600,
+   "new": 0.6333333333333333,
+   "new_ar": 0.6733333333333333,
+   "new_en": 0.5933333333333334,
+   "old": 0.6333333333333333,
+   "old_ar": 0.6733333333333333,
+   "old_en": 0.5933333333333334
+  },
+  "negation": {
+   "cases": 600,
+   "new": 1.0,
+   "new_ar": 1.0,
+   "new_en": 1.0,
+   "old": 1.0,
+   "old_ar": 1.0,
+   "old_en": 1.0
+  },
+  "hedged": {
+   "cases": 600,
+   "new": 0.9883333333333333,
+   "new_ar": 0.9966666666666667,
+   "new_en": 0.98,
+   "old": 0.9883333333333333,
+   "old_ar": 0.9966666666666667,
+   "old_en": 0.98
+  },
+  "country": {
+   "cases": 111,
+   "new": 0.7747747747747747,
+   "new_ar": 0.8695652173913043,
+   "new_en": 0.6190476190476191,
+   "old": 0.7747747747747747,
+   "old_ar": 0.8695652173913043,
+   "old_en": 0.6190476190476191
+  },
+  "year": {
+   "cases": 55,
+   "new": 1.0,
+   "new_ar": 1.0,
+   "new_en": 1.0,
+   "old": 1.0,
+   "old_ar": 1.0,
+   "old_en": 1.0
+  },
+  "quantity": {
+   "cases": 131,
+   "new": 0.9541984732824428,
+   "new_ar": 0.8717948717948718,
+   "new_en": 0.9891304347826086,
+   "old": 0.9541984732824428,
+   "old_ar": 0.8717948717948718,
+   "old_en": 0.9891304347826086
+  },
+  "_equivalents": {
+   "new": 1.0,
+   "old": 1.0
+  }
+ },
+ "generator": {
+  "backend": "ollama",
+  "model": "qwen2.5:7b",
+  "available": true,
+  "reason": "ok"
+ },
+ "extractive": {
+  "all": {
+   "documents": 12,
+   "claimsRaw": 69,
+   "claimsKept": 69,
+   "claimsLocatedRate": 1.0,
+   "quoteMatch": {
+    "exact": 69,
+    "normalized": 0,
+    "fuzzy": 0
+   },
+   "rewritesRejected": 0,
+   "claimsWithAddedWords": 0,
+   "claimsPerDoc": 5.75,
+   "kinds": {
+    "factual": 69,
+    "opinion": 0,
+    "unverifiable": 0
+   },
+   "statementsRaw": 42,
+   "statementsKept": 42,
+   "statementsWithUnsupportedNumbers": 0,
+   "secondsPerDoc": 0.01501766840616862,
+   "secondsPerChunk": 0.01287228720528739,
+   "outputTokens": 0,
+   "fallbackChunks": 0
+  },
+  "ar": {
+   "documents": 6,
+   "claimsRaw": 36,
+   "claimsKept": 36,
+   "claimsLocatedRate": 1.0,
+   "quoteMatch": {
+    "exact": 36,
+    "normalized": 0,
+    "fuzzy": 0
+   },
+   "rewritesRejected": 0,
+   "claimsWithAddedWords": 0,
+   "claimsPerDoc": 6.0,
+   "kinds": {
+    "factual": 36,
+    "opinion": 0,
+    "unverifiable": 0
+   },
+   "statementsRaw": 24,
+   "statementsKept": 24,
+   "statementsWithUnsupportedNumbers": 0,
+   "secondsPerDoc": 0.019368847211201985,
+   "secondsPerChunk": 0.01452663540840149,
+   "outputTokens": 0,
+   "fallbackChunks": 0
+  },
+  "en": {
+   "documents": 6,
+   "claimsRaw": 33,
+   "claimsKept": 33,
+   "claimsLocatedRate": 1.0,
+   "quoteMatch": {
+    "exact": 33,
+    "normalized": 0,
+    "fuzzy": 0
+   },
+   "rewritesRejected": 0,
+   "claimsWithAddedWords": 0,
+   "claimsPerDoc": 5.5,
+   "kinds": {
+    "factual": 33,
+    "opinion": 0,
+    "unverifiable": 0
+   },
+   "statementsRaw": 18,
+   "statementsKept": 18,
+   "statementsWithUnsupportedNumbers": 0,
+   "secondsPerDoc": 0.010666489601135254,
+   "secondsPerChunk": 0.010666489601135254,
+   "outputTokens": 0,
+   "fallbackChunks": 0
+  }
+ },
+ "llm": {
+  "all": {
+   "documents": 12,
+   "claimsRaw": 64,
+   "claimsKept": 63,
+   "claimsLocatedRate": 0.984375,
+   "quoteMatch": {
+    "exact": 37,
+    "normalized": 1,
+    "fuzzy": 25
+   },
+   "rewritesRejected": 7,
+   "claimsWithAddedWords": 42,
+   "claimsPerDoc": 5.25,
+   "kinds": {
+    "factual": 62,
+    "opinion": 1,
+    "unverifiable": 0
+   },
+   "statementsRaw": 42,
+   "statementsKept": 42,
+   "statementsWithUnsupportedNumbers": 2,
+   "secondsPerDoc": 18.756352682908375,
+   "secondsPerChunk": 16.07687372820718,
+   "outputTokens": 9559,
+   "fallbackChunks": 0
+  },
+  "ar": {
+   "documents": 6,
+   "claimsRaw": 38,
+   "claimsKept": 37,
+   "claimsLocatedRate": 0.9736842105263158,
+   "quoteMatch": {
+    "exact": 20,
+    "normalized": 1,
+    "fuzzy": 16
+   },
+   "rewritesRejected": 1,
+   "claimsWithAddedWords": 33,
+   "claimsPerDoc": 6.166666666666667,
+   "kinds": {
+    "factual": 36,
+    "opinion": 1,
+    "unverifiable": 0
+   },
+   "statementsRaw": 24,
+   "statementsKept": 24,
+   "statementsWithUnsupportedNumbers": 0,
+   "secondsPerDoc": 22.991796135902405,
+   "secondsPerChunk": 17.243847101926804,
+   "outputTokens": 5887,
+   "fallbackChunks": 0
+  },
+  "en": {
+   "documents": 6,
+   "claimsRaw": 26,
+   "claimsKept": 26,
+   "claimsLocatedRate": 1.0,
+   "quoteMatch": {
+    "exact": 17,
+    "normalized": 0,
+    "fuzzy": 9
+   },
+   "rewritesRejected": 6,
+   "claimsWithAddedWords": 9,
+   "claimsPerDoc": 4.333333333333333,
+   "kinds": {
+    "factual": 26,
+    "opinion": 0,
+    "unverifiable": 0
+   },
+   "statementsRaw": 18,
+   "statementsKept": 18,
+   "statementsWithUnsupportedNumbers": 2,
+   "secondsPerDoc": 14.520909229914347,
+   "secondsPerChunk": 14.520909229914347,
+   "outputTokens": 3672,
+   "fallbackChunks": 0
+  }
+ },
+ "examples": [
+  {
+   "title": "رئيس بورما يقوم بزيارة تاريخية إلى الولايات المتحدة",
+   "summary": [
+    "بورما يعتزم زيارة واشنطن في مايو.",
+    "الولايات المتحدة تدرس تغيير اسم بورما إلى ميانمار.",
+    "زيارته الأولى لزعيم بورما إلى واشنطن منذ 1966."
+   ],
+   "claims": [
+    {
+     "text": "ثين شين يقوم بزيارة تاريخية إلى واشنطن.",
+     "quote": "واشنطن: يعتزم رئيس بورما ثين شين القيام بزيارة تاريخية الى واشنطن خلال هذا الشهر، في مؤشر إلى الدعم الاميركي للاصلاحات التي يطبقها، رغم تزايد العنف ضد المسلمين أخيرًا، بحسب ما افاد مصدر الخميس.",
+     "kind": "factual",
+     "quoteMatch": "fuzzy",
+     "addedTerms": [
+      "يقوم"
+     ],
+     "rewriteRejected": false
+    },
+    {
+     "text": "ثين شين سيقابله أوباما في البيت الأبيض.",
+     "quote": "يتضمن جدول اعمال الزيارة قمة مع الرئيس الاميركي باراك اوباما في البيت الابيض.",
+     "kind": "factual",
+     "quoteMatch": "fuzzy",
+     "addedTerms": [
+      "سيقابله"
+     ],
+     "rewriteRejected": false
+    },
+    {
+     "text": "ثين شين هو أول زعيم بورمي يزور واشنطن منذ 1966.",
+     "quote": "وستكون هذه الزيارة الاولى التي يقوم بها زعيم لبورما الى واشنطن منذ دعوة الرئيس ليندون جونسون للزعيم البورمي ني وين في 1966.",
+     "kind": "factual",
+     "quoteMatch": "normalized",
+     "addedTerms": [
+      "أول",
+      "يزور"
+     ],
+     "rewriteRejected": false
+    },
+    {
+     "text": "زيارته تثير الجدل بسبب العنف ضد الروهينجيا.",
+     "quote": "الا انه يتوقع ان تثير هذه الزيارة الجدل بسبب تزايد العنف ضد الروهينجيا المسلمين، الذين يعيشون في بورما، ولا تعتبرهم السلطات من المواطنين.",
+     "kind": "factual",
+     "quoteMatch": "fuzzy",
+     "addedTerms": [
+      "زيارته"
+     ],
+     "rewriteRejected": false
+    }
+   ]
+  },
+  {
+   "title": "How is  lockdown partly responsible for excess deaths in the US ?",
+   "summary": [
+    "As of October 15, 216,025 deaths from COVID-19 have been reported in the United States.",
+    "Excess deaths have been used to estimate the impact of the pandemic, particularly when there are questions about underascertainment of deaths directly attributable to the event.",
+    "An estimated 299,028 excess deaths occurred in the United States from late January through October 3, 2020, with two-thirds attributed to COVID-19."
+   ],
+   "claims": [
+    {
+     "text": "As of October 15, 216,025 deaths from coronavirus disease 2019 (COVID-19) have been reported in the United States.",
+     "quote": "As of October 15, 216,025 deaths from coronavirus disease 2019 (COVID-19) have been reported in the United States*;",
+     "kind": "factual",
+     "quoteMatch": "exact",
+     "addedTerms": [],
+     "rewriteRejected": false
+    },
+    {
+     "text": "The number of deaths from coronavirus disease 2019 (COVID-19) reported in the United States might underestimate the total impact of the pandemic on mortality.",
+     "quote": "this number might underestimate the total impact of the pandemic on mortality.",
+     "kind": "factual",
+     "quoteMatch": "exact",
+     "addedTerms": [],
+     "rewriteRejected": false
+    },
+    {
+     "text": "An estimated 299,028 excess deaths have occurred in the United States from late January through October 3, 2020, with two-thirds of these attributed to COVID-19.",
+     "quote": "Overall, an estimated 299,028 excess deaths have occurred in the United States from late January through October 3, 2020, with two thirds of these attributed to COVID-19.",
+     "kind": "factual",
+     "quoteMatch": "exact",
+     "addedTerms": [],
+     "rewriteRejected": false
+    },
+    {
+     "text": "The largest percentage increases in excess deaths were seen among adults aged 25–44 years and among Hispanic or Latino (Hispanic) persons.",
+     "quote": "The largest percentage increases were seen among adults aged 25–44 years and among Hispanic or Latino (Hispanic) persons.",
+     "kind": "factual",
+     "quoteMatch": "exact",
+     "addedTerms": [],
+     "rewriteRejected": false
+    }
+   ]
+  }
+ ]
+}
